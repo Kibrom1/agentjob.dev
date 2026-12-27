@@ -1,0 +1,38 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR1.4",
+    "FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR2.5",
+    "FR3.1", "FR3.2", "FR3.3", "FR3.4", "FR3.5",
+    "FR4.1", "FR4.2", "FR4.3", "FR4.4",
+    "FR5.1", "FR5.2",
+    "NFR1", "NFR2", "NFR3", "NFR4", "NFR5"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "tests/unit/admin-reject.test.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "db/tests/70_rejection_reasons.test.sql" },
+    { "id": "FR1.3", "status": "OK", "target": "db/tests/70_rejection_reasons.test.sql" },
+    { "id": "FR1.4", "status": "OK", "target": "db/tests/70_rejection_reasons.test.sql" },
+    { "id": "FR2.1", "status": "OK", "target": "ingestion/tests/test_eval_cli.py" },
+    { "id": "FR2.2", "status": "OK", "target": "ingestion/tests/test_pipeline.py" },
+    { "id": "FR2.3", "status": "OK", "target": "ingestion/tests/test_eval_cli.py" },
+    { "id": "FR2.4", "status": "OK", "target": "ingestion/tests/test_eval_cli.py" },
+    { "id": "FR2.5", "status": "OK", "target": "ingestion/tests/test_eval_cli.py" },
+    { "id": "FR3.1", "status": "OK", "target": "ingestion/tests/test_evalset.py" },
+    { "id": "FR3.2", "status": "OK", "target": ".github/workflows/relevance-eval.yml" },
+    { "id": "FR3.3", "status": "OK", "target": "ingestion/tests/test_evalset.py" },
+    { "id": "FR3.4", "status": "OK", "target": "ingestion/tests/test_evalset.py" },
+    { "id": "FR3.5", "status": "OK", "target": "ingestion/tests/test_evalset.py" },
+    { "id": "FR4.1", "status": "OK", "target": "ingestion/eval/labels.tsv" },
+    { "id": "FR4.2", "status": "OK", "target": "ingestion/eval/labels.tsv" },
+    { "id": "FR4.3", "status": "OK", "target": "ingestion/eval/labels.tsv" },
+    { "id": "FR4.4", "status": "OK", "target": "ingestion/eval/labels.tsv" },
+    { "id": "FR5.1", "status": "OK", "target": "ingestion/tests/test_classify.py" },
+    { "id": "FR5.2", "status": "OK", "target": "ingestion/tests/test_classify.py" },
+    { "id": "NFR1", "status": "OK", "target": "db/tests/71_eval_postings.test.sql" },
+    { "id": "NFR2", "status": "OK", "target": "ingestion/tests/test_eval_cli.py" },
+    { "id": "NFR3", "status": "OK", "target": "ingestion/tests/test_eval_cli.py" },
+    { "id": "NFR4", "status": "OK", "target": ".github/workflows/relevance-eval.yml" },
+    { "id": "NFR5", "status": "OK", "target": ".github/workflows/relevance-eval.yml" }
+  ]
+}
