@@ -20,7 +20,7 @@ label	id	title	url
 1	greenhouse:databricks:8909305002	Senior Staff Software Engineer, AI Runtime	https://databricks.com/company/careers/open-positions/job?gh_jid=8909305002
 1	greenhouse:anthropic:5501564008	Red Team Engineer, Safeguards	https://job-boards.greenhouse.io/anthropic/jobs/5501564008
 0	greenhouse:anthropic:5455618008	Applied AI Architect, Public Sector (State & Local Government)	https://job-boards.greenhouse.io/anthropic/jobs/5455618008
-1	ashby:openai:b8fbe6d1-6363-4366-8484-de32cf4d1410	Applied AI Architect	https://jobs.ashbyhq.com/openai/b8fbe6d1-6363-4366-8484-de32cf4d1410
+0	ashby:openai:b8fbe6d1-6363-4366-8484-de32cf4d1410	Applied AI Architect	https://jobs.ashbyhq.com/openai/b8fbe6d1-6363-4366-8484-de32cf4d1410
 0	ashby:openai:71e7252f-abb1-4b74-8e69-318413042357	Applied AI Engineer, Startups	https://jobs.ashbyhq.com/openai/71e7252f-abb1-4b74-8e69-318413042357
 1	greenhouse:scaleai:4631848005	Machine Learning Engineer, Public Sector	https://job-boards.greenhouse.io/scaleai/jobs/4631848005
 1	greenhouse:databricks:8649279002	Staff Software Engineer- Foundation Model Inference	https://databricks.com/company/careers/open-positions/job?gh_jid=8649279002
@@ -62,7 +62,7 @@ label	id	title	url
 0	ashby:openai:7613aca3-9dd8-41cd-b114-06ef4de967a9	Software Engineer, Cooperative AI	https://jobs.ashbyhq.com/openai/7613aca3-9dd8-41cd-b114-06ef4de967a9
 0	greenhouse:anthropic:5264619008	Research Engineer, RL Scaling Science	https://job-boards.greenhouse.io/anthropic/jobs/5264619008
 1	greenhouse:vercel:5752684004	Forward-Deployed Engineer	https://job-boards.greenhouse.io/vercel/jobs/5752684004
-1	ashby:openai:e665817a-bf86-4208-8cf3-c1754c28b401	Applied AI Architect	https://jobs.ashbyhq.com/openai/e665817a-bf86-4208-8cf3-c1754c28b401
+0	ashby:openai:e665817a-bf86-4208-8cf3-c1754c28b401	Applied AI Architect	https://jobs.ashbyhq.com/openai/e665817a-bf86-4208-8cf3-c1754c28b401
 0	greenhouse:databricks:8934111002	Forward Deployed Engineer	https://databricks.com/company/careers/open-positions/job?gh_jid=8934111002
 0	greenhouse:anthropic:5139910008	Staff+ Software Engineer, Observability	https://job-boards.greenhouse.io/anthropic/jobs/5139910008
 1	greenhouse:anthropic:5367436008	Staff Software Engineer, Environments Infrastructure	https://job-boards.greenhouse.io/anthropic/jobs/5367436008
@@ -71,7 +71,7 @@ label	id	title	url
 1	ashby:langchain:3e31c750-67f2-4d3d-ac29-48a2b57cf4bd	Deployed Engineer (Atlanta)	https://jobs.ashbyhq.com/langchain/3e31c750-67f2-4d3d-ac29-48a2b57cf4bd
 1	ashby:openai:de06790a-7243-4e33-a6f1-e7bd34009588	AI Systems Engineer, Codex Agents	https://jobs.ashbyhq.com/openai/de06790a-7243-4e33-a6f1-e7bd34009588
 0	greenhouse:anthropic:4982193008	Security Engineer, Detection & Response	https://job-boards.greenhouse.io/anthropic/jobs/4982193008
-1	ashby:openai:be87a51f-067f-499c-a4df-97c145946ae6	Applied AI Architect	https://jobs.ashbyhq.com/openai/be87a51f-067f-499c-a4df-97c145946ae6
+0	ashby:openai:be87a51f-067f-499c-a4df-97c145946ae6	Applied AI Architect	https://jobs.ashbyhq.com/openai/be87a51f-067f-499c-a4df-97c145946ae6
 0	greenhouse:anthropic:5517700008	Community Platform & Analytics Architect	https://job-boards.greenhouse.io/anthropic/jobs/5517700008
 0	ashby:openai:bc226545-baad-4178-9896-8a5c2f4c30aa	Solutions Engineer, Ads Solutions (Portuguese-Speaking) - San Francisco	https://jobs.ashbyhq.com/openai/bc226545-baad-4178-9896-8a5c2f4c30aa
 0	ashby:openai:0da7a34f-b2c8-40ec-8dbf-2063842d458b	Support Systems Architect	https://jobs.ashbyhq.com/openai/0da7a34f-b2c8-40ec-8dbf-2063842d458b

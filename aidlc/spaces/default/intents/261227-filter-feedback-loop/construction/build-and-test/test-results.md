@@ -33,8 +33,10 @@ The browser scenario rejects a job through the new menu, checks that no reason i
 
 | | `main` | This work |
 |---|---|---|
-| Precision | 46/48 = 95.8% | 55/57 = 96.5% |
-| Recall | 46/60 = 76.7% | 55/60 = 91.7% |
+| Precision | 46/48 = 95.8% | 52/54 = 96.3% |
+| Recall | 46/57 = 80.7% | 52/57 = 91.2% |
+
+Updated after approval: the owner had the AI Architect rule removed, and its three labels changed to `0`. With it, the filter scored 55/57 = 96.5% and 55/60 = 91.7%. On the 2,809 postings live on 2026-12-27, the filter adds 41 jobs to the 212 `main` accepts and removes none; with the rule it added 63.
 
 ## Pull request check, rehearsed
 

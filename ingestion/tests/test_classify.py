@@ -185,11 +185,10 @@ def test_repeated_agent_mentions_qualify_a_posting_without_framework_names():
     assert not assess_relevance("Engineering Manager, Call Centre", line * 20).relevant
 
 
-def test_ai_architect_needs_repeated_agent_mentions_and_an_llm_term():
+def test_general_ai_architects_stay_off_without_enough_agent_evidence():
     body = "Guide customers adopting agentic products and LLM models. Knows agentic applications."
-    assert assess_relevance("Applied AI Architect", body).reason == "AI architect role"
-    assert not assess_relevance("Applied AI Architect", "Guide customers adopting LLM models.").relevant
-    assert not assess_relevance("Data Architect", body).relevant
+    assert not assess_relevance("Applied AI Architect", body).relevant
+    assert assess_relevance("Applied AI Architect", REAL).relevant
 
 
 @pytest.mark.parametrize(

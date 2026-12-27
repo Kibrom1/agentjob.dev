@@ -38,7 +38,6 @@ Nothing was committed, pushed, deployed or applied to a live service.
 **Filter rules changed**
 - Partner engineering, pre-sales engineer and architect, and plural titles are no longer shut out by title.
 - A technical posting qualifies with two different agent terms and "agent" or "agentic" at least 8 times.
-- An "AI Architect" title qualifies with an LLM term and at least 2 agent mentions.
 - The inference-infrastructure rule that was already in progress is kept, and does not apply to sales titles.
 
 ## Scores
@@ -46,10 +45,10 @@ Nothing was committed, pushed, deployed or applied to a live service.
 | | Precision | Recall |
 |---|---|---|
 | Rules before this work, old labels (83 postings) | 43/45 = 95.6% | 43/49 = 87.8% |
-| Rules before this work, new labels (102 postings) | 49/51 = 96.1% | 49/60 = 81.7% |
-| Updated rules, new labels (102 postings) | 55/57 = 96.5% | 55/60 = 91.7% |
+| Rules before this work, new labels (102 postings) | 49/51 = 96.1% | 49/57 = 86.0% |
+| Updated rules, new labels (102 postings) | 52/54 = 96.3% | 52/57 = 91.2% |
 
-"Before this work" includes the uncommitted inference rule. `main` does not have it: there, the new labels score 46/48 = 95.8% and 46/60 = 76.7%, and the pull request check compares against that.
+"Before this work" includes the uncommitted inference rule. `main` does not have it: there, the new labels score 46/48 = 95.8% and 46/57 = 80.7%, and the pull request check compares against that.
 
 The scores are optimistic. Claude wrote the labels and the rules, and the rules were scored on the same postings they were written against.
 
@@ -57,15 +56,15 @@ Still wrong: two accepted postings that do not belong (Senior Software Engineer,
 
 ## Labels changed
 
-20 rows. The set now has 60 rows labelled `1`, 42 labelled `0` and 4 left `?`.
+20 rows. The set now has 57 rows labelled `1`, 45 labelled `0` and 4 left `?`.
 
 | id | Title | Old | New | Reason |
 |---|---|---|---|---|
 | greenhouse:databricks:8979890002 | Sr. Manager, Field Engineering - CustomerLake | 0 | 1 | Leads the team that deploys an agent-based product. Close call |
 | ashby:openai:a02f6f9c-2006-41db-b9b3-04654f8dfd5a | Engineering Manager, Guardian | ? | 1 | Team builds oversight systems for AI agents |
-| ashby:openai:b8fbe6d1-6363-4366-8484-de32cf4d1410 | Applied AI Architect | ? | 1 | Customer adoption of agentic products. Close call |
-| ashby:openai:e665817a-bf86-4208-8cf3-c1754c28b401 | Applied AI Architect | ? | 1 | Same role, another location |
-| ashby:openai:be87a51f-067f-499c-a4df-97c145946ae6 | Applied AI Architect | ? | 1 | Same role, another location |
+| ashby:openai:b8fbe6d1-6363-4366-8484-de32cf4d1410 | Applied AI Architect | ? | 0 | General AI pre-sales; agents mentioned twice. First labelled 1, changed at the owner's request |
+| ashby:openai:e665817a-bf86-4208-8cf3-c1754c28b401 | Applied AI Architect | ? | 0 | Same role, another location |
+| ashby:openai:be87a51f-067f-499c-a4df-97c145946ae6 | Applied AI Architect | ? | 0 | Same role, another location |
 | greenhouse:databricks:8927382002 | Sr. Specialist Solutions Architect | ? | 1 | Designs and evaluates agent systems with customers |
 | ashby:openai:3387b210-e788-4d36-b284-be9fa26b3080 | Manager, Cyber - Applied AI Architect EMEA | ? | 1 | Leads and builds agent workflows for security teams |
 | ashby:openai:8ac9a248-4069-45cc-a00e-82f22f1e7ed2 | Manager, Cyber - Applied AI Architect | ? | 1 | Same role, another location |
@@ -109,6 +108,6 @@ No line-coverage floor applies to this scope, and coverage was not measured.
 ## Points for the owner
 
 - Six labels marked "agents never mentioned" are a judgement. If LLM application roles belong on the board, both the labels and the rules need to change.
-- The AI Architect rule rests on one posting listed in three locations.
+- A rule accepting general "AI Architect" roles was removed at the owner's request after the build. It would have added 22 near-identical pre-sales jobs.
 - The new check fails until the one-time steps in `ingestion/eval/README.md` are done, including on the pull request that adds it. `eval import` must run before the first `eval collect`; otherwise collect saves new labels and then stops with an error instead of a score.
 - Anyone who can push a branch could reach the check's credential. It can only read the eval text.

@@ -9,7 +9,6 @@ stay off the board:
        - an inference-infrastructure title backed by serving-stack detail
        - at least two distinct agent-family terms in the body, plus either enough
          weighted score or agents named again and again
-       - an AI architect title with repeated agent mentions beside an LLM term
      See MIN_AGENT_HITS / RELEVANCE_THRESHOLD / MIN_AGENT_MENTIONS.
 
 Changes are scored against the eval set: see ingestion/eval/README.md.
@@ -112,12 +111,6 @@ RELEVANCE_THRESHOLD = 8.0
 AGENT_MENTION = re.compile(r"(?<![a-z0-9])(agents?|agentic)(?![a-z0-9])", re.IGNORECASE)
 MIN_AGENT_MENTIONS = 8
 
-# Pre-sales AI architects cover a vendor's whole AI portfolio. One agent-family
-# term is enough for them when it is more than a passing mention and the posting
-# names LLMs too.
-AI_ARCHITECT_TITLE = re.compile(r"\bai\s+(solutions?\s+)?architects?\b", re.IGNORECASE)
-MIN_ARCHITECT_MENTIONS = 2
-
 # Inference-serving roles rarely mention agents, but local LLM infrastructure is
 # in scope. They need all three: the title, an LLM term, and serving-stack detail
 # (so company boilerplate about "inference" is not enough). Selling it does not count.
@@ -185,8 +178,6 @@ def assess_relevance(title: str, body: str) -> Relevance:
     mentions = len(AGENT_MENTION.findall(body))
     if agent_hits >= MIN_AGENT_HITS and mentions >= MIN_AGENT_MENTIONS:
         return Relevance(True, score, "repeated agent mentions")
-    if AI_ARCHITECT_TITLE.search(title) and llm_hits and mentions >= MIN_ARCHITECT_MENTIONS:
-        return Relevance(True, score, "AI architect role")
     if agent_hits < MIN_AGENT_HITS:
         return Relevance(False, score, "insufficient agent evidence")
     return Relevance(False, score, "insufficient agent/LLM signal")
