@@ -135,6 +135,13 @@ def test_normalize_clips_long_fields_and_fills_location(source):
     assert job is not None and job.location == "Location not specified"
 
 
+def test_department_is_kept_and_a_missing_one_is_empty_not_unknown(source):
+    with_department = normalize(posting(department="Applied Research"), source)
+    without = normalize(posting(), source)
+    assert with_department is not None and with_department.to_payload()["source_department"] == "Applied Research"
+    assert without is not None and without.to_payload()["source_department"] == ""
+
+
 def test_future_publish_dates_are_dropped(source):
     future = datetime.now(timezone.utc) + timedelta(days=3)
     job = normalize(posting(published_at=future), source)

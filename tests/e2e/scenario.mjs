@@ -301,10 +301,17 @@ async function main() {
     await adminPage.getByRole("heading", { name: /Jobs/ }).waitFor();
     await snapshot(adminPage, "admin");
     const row = adminPage.locator("tr", { hasText: "Senior MCP Integrations Engineer" });
-    await row.getByRole("button", { name: "Reject" }).click();
+    // No reason is chosen in advance, so the browser holds the form back until one is.
+    assert.equal(await row.getByTestId("reject-reason").inputValue(), "");
+    await row.getByTestId("reject-reason").selectOption("spam");
+    await row.getByTestId("reject-submit").click();
     await adminPage.waitForLoadState("networkidle");
-    const job = await one("select slug, status from jobs where title = 'Senior MCP Integrations Engineer'");
+    const job = await one(
+      "select slug, status, rejection_reason, rejected_at from jobs where title = 'Senior MCP Integrations Engineer'",
+    );
     assert.equal(job.status, "rejected");
+    assert.equal(job.rejection_reason, "spam");
+    assert.ok(job.rejected_at);
     assert.equal((await fetch(`${APP}/jobs/${job.slug}`)).status, 404);
 
     await adminPage.goto(`${APP}/admin/jobs/new`);

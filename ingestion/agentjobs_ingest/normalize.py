@@ -58,6 +58,15 @@ def clip(text: str, limit: int) -> str:
     return text[: limit - 1].rstrip() + "…"
 
 
+def classifier_input(title: str, department: str | None, description: str) -> tuple[str, str]:
+    """The (title, body) the relevance filter reads for a posting.
+
+    Ingestion passes the full posting and `eval collect` passes the stored row.
+    Cutting to the stored lengths here makes both produce the same input.
+    """
+    return clip(title, TITLE_MAX), f"{department or ''}\n{truncate_markdown(description)}"
+
+
 def infer_workplace(hint: str | None, location: str) -> WorkplaceType:
     for text in (hint or "", location):
         lowered = text.lower()
@@ -142,7 +151,7 @@ def normalize(posting: RawPosting, source: SourceConfig) -> NormalizedJob | None
     if published is not None and published > datetime.now(timezone.utc):
         published = None
 
-    body = f"{posting.department or ''}\n{description}"
+    title, body = classifier_input(title, posting.department, description)
     return NormalizedJob(
         external_id=posting.external_id[:255],
         title=title,
@@ -160,4 +169,5 @@ def normalize(posting: RawPosting, source: SourceConfig) -> NormalizedJob | None
         salary_min=salary_min,
         salary_max=salary_max,
         salary_currency=currency,
+        source_department=posting.department or "",
     )

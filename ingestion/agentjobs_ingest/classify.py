@@ -2,10 +2,17 @@
 
 Relevance needs two independent signals so generic "AI" or go-to-market roles
 stay off the board:
-  1. the title names an engineering/research role (and not a sales/recruiting one)
-  2. the posting is about LLM agents: a core term in the title, or (for
-     non-domain titles) at least two distinct agent-family terms plus enough
-     weighted score in the body. See MIN_AGENT_HITS / RELEVANCE_THRESHOLD.
+  1. the title names a technical role (and not a sales/recruiting one). Managing,
+     pre-sales, partner and developer education roles count as technical.
+  2. the posting is about LLM agents or serving them: a core term in the title,
+     or (for non-domain titles) one of
+       - an inference-infrastructure title backed by serving-stack detail
+       - at least two distinct agent-family terms in the body, plus either enough
+         weighted score or agents named again and again
+       - an AI architect title with repeated agent mentions beside an LLM term
+     See MIN_AGENT_HITS / RELEVANCE_THRESHOLD / MIN_AGENT_MENTIONS.
+
+Changes are scored against the eval set: see ingestion/eval/README.md.
 """
 
 from __future__ import annotations
@@ -19,14 +26,16 @@ def _terms(*patterns: str) -> list[re.Pattern[str]]:
 
 
 ENGINEERING_TITLE = re.compile(
-    r"\b(engineer(ing)?|developer|architect|scientist|researcher|research\s+engineer|swe|sre|"
+    r"\b(engineer(s|ing)?|developers?|architects?|scientists?|researchers?|research\s+engineer|swe|sre|"
     r"member\s+of\s+(the\s+)?technical\s+staff|mts|programmer|tech(nical)?\s+lead)\b",
     re.IGNORECASE,
 )
 
+# Pre-sales ("Sales Engineer", "Pre-Sales Architect") and partner engineering are
+# technical roles and belong when the posting is about agents; selling does not.
 EXCLUDED_TITLE = re.compile(
-    r"\b(sales|account\s+(executive|manager)|recruit(er|ing)|talent|marketing|"
-    r"customer\s+success|support\s+engineer|partners?|partnerships?|business\s+development|"
+    r"\b((?<!pre-)(?<!pre\s)sales(?!\s+(engineer|architect))|account\s+(executive|manager)|recruit(er|ing)|talent|marketing|"
+    r"customer\s+success|support\s+engineer|partnerships?|business\s+development|"
     r"product\s+designer|copywriter|legal|counsel|finance|accountant)\b",
     re.IGNORECASE,
 )
@@ -97,6 +106,42 @@ AI_TITLE = re.compile(r"\b(ai|a\.i\.|ml|machine\s+learning|applied\s+ai)\b", re.
 MIN_AGENT_HITS = 2
 RELEVANCE_THRESHOLD = 8.0
 
+# Management and customer-facing postings describe the product and the team, not
+# the frameworks, so the weighted score undercounts them. Naming agents this often
+# is well past the few mentions a company description adds.
+AGENT_MENTION = re.compile(r"(?<![a-z0-9])(agents?|agentic)(?![a-z0-9])", re.IGNORECASE)
+MIN_AGENT_MENTIONS = 8
+
+# Pre-sales AI architects cover a vendor's whole AI portfolio. One agent-family
+# term is enough for them when it is more than a passing mention and the posting
+# names LLMs too.
+AI_ARCHITECT_TITLE = re.compile(r"\bai\s+(solutions?\s+)?architects?\b", re.IGNORECASE)
+MIN_ARCHITECT_MENTIONS = 2
+
+# Inference-serving roles rarely mention agents, but local LLM infrastructure is
+# in scope. They need all three: the title, an LLM term, and serving-stack detail
+# (so company boilerplate about "inference" is not enough). Selling it does not count.
+INFRA_TITLE = re.compile(r"\b(inference|model\s+(serving|efficiency|performance)|ai\s+runtime)\b", re.IGNORECASE)
+SALES_TITLE = re.compile(r"\bsales\b", re.IGNORECASE)
+
+SERVING_TERMS = _terms(
+    r"vllm",
+    r"sglang",
+    r"tensorrt(-llm)?",
+    r"cuda",
+    r"gpus?",
+    r"quantiz(ation|ed)",
+    r"kv[-\s]cach(e|ing)",
+    r"model\s+serving",
+    r"throughput",
+    r"accelerators?",
+    r"kernels?",
+)
+
+MODEL_TERMS = LLM_TERMS + _terms(r"foundation\s+models?")
+MIN_SERVING_HITS = 2
+
+
 @dataclass(frozen=True, slots=True)
 class Relevance:
     relevant: bool
@@ -121,6 +166,14 @@ def assess_relevance(title: str, body: str) -> Relevance:
     if DOMAIN_TITLE_DENY.search(title):
         return Relevance(False, 0.0, "domain title")
 
+    if (
+        INFRA_TITLE.search(title)
+        and not SALES_TITLE.search(title)
+        and _distinct_hits(SERVING_TERMS, body) >= MIN_SERVING_HITS
+        and _distinct_hits(MODEL_TERMS, body)
+    ):
+        return Relevance(True, 10.0, "inference infrastructure role")
+
     agent_hits = _distinct_hits(AGENT_TERMS, body)
     llm_hits = _distinct_hits(LLM_TERMS, body)
     score = 3.0 * agent_hits + 1.0 * llm_hits + 0.5 * _distinct_hits(SUPPORT_TERMS, body)
@@ -128,6 +181,12 @@ def assess_relevance(title: str, body: str) -> Relevance:
         score += 1.5
     if agent_hits >= MIN_AGENT_HITS and score >= RELEVANCE_THRESHOLD:
         return Relevance(True, score, "body signals")
+
+    mentions = len(AGENT_MENTION.findall(body))
+    if agent_hits >= MIN_AGENT_HITS and mentions >= MIN_AGENT_MENTIONS:
+        return Relevance(True, score, "repeated agent mentions")
+    if AI_ARCHITECT_TITLE.search(title) and llm_hits and mentions >= MIN_ARCHITECT_MENTIONS:
+        return Relevance(True, score, "AI architect role")
     if agent_hits < MIN_AGENT_HITS:
         return Relevance(False, score, "insufficient agent evidence")
     return Relevance(False, score, "insufficient agent/LLM signal")

@@ -11,6 +11,10 @@ export type AdminStatusFilter = (typeof ADMIN_STATUS_FILTERS)[number];
 export const ADMIN_ACTIONS = ["reject", "restore", "extend", "feature", "unfeature"] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 
+/** Same list as the check on jobs.rejection_reason. Only "not_relevant" teaches the ingestion filter. */
+export const REJECTION_REASONS = ["not_relevant", "spam", "company_request", "payment_or_dispute", "other"] as const;
+export type RejectionReason = (typeof REJECTION_REASONS)[number];
+
 export type AdminJobRow = Pick<
   Tables<"jobs">,
   | "id"

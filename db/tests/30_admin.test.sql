@@ -68,7 +68,7 @@ declare
   v_stats jsonb;
 begin
   perform test_helpers.assert(
-    not has_function_privilege('anon', 'public.admin_update_job(uuid, text, integer)', 'execute')
+    not has_function_privilege('anon', 'public.admin_update_job(uuid, text, integer, text)', 'execute')
     and not has_function_privilege('authenticated', 'public.admin_create_job(jsonb, boolean, integer)', 'execute')
     and not has_function_privilege('anon', 'public.admin_stats()', 'execute')
     and has_function_privilege('service_role', 'public.admin_stats()', 'execute'),
@@ -104,7 +104,7 @@ begin
   perform test_helpers.assert(v_job.featured_until = v_before + interval '10 days', 'feature window extended too');
 
   -- Reject hides and unfeatures; restore brings it back with a fresh window
-  v_job := public.admin_update_job(v_id, 'reject');
+  v_job := public.admin_update_job(v_id, 'reject', p_reason => 'spam');
   perform test_helpers.assert(v_job.status = 'rejected' and not v_job.is_featured, 'rejected');
   call test_helpers.expect_error(format($f$select public.admin_update_job(%L, 'extend')$f$, v_id), '22023');
   call test_helpers.expect_error(format($f$select public.admin_update_job(%L, 'feature')$f$, v_id), '22023');
@@ -122,7 +122,7 @@ begin
   -- Input validation
   call test_helpers.expect_error(format($f$select public.admin_update_job(%L, 'delete')$f$, v_id), '22023');
   call test_helpers.expect_error(format($f$select public.admin_update_job(%L, 'extend', 0)$f$, v_id), '22023');
-  call test_helpers.expect_error($f$select public.admin_update_job(gen_random_uuid(), 'reject')$f$, 'P0002');
+  call test_helpers.expect_error($f$select public.admin_update_job(gen_random_uuid(), 'reject', p_reason => 'spam')$f$, 'P0002');
 
   -- Stats
   v_stats := public.admin_stats();

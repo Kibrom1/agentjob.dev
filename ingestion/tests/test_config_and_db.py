@@ -78,6 +78,7 @@ def job(external_id="1"):
         description="x" * 60,
         apply_url="https://jobs.example/1",
         published_at=None,
+        source_department="Research",
     )
 
 
@@ -97,6 +98,7 @@ def test_upsert_posts_rpc_payload():
     assert body["p_close_missing"] is True
     assert body["p_jobs"][0]["external_id"] == "1"
     assert body["p_jobs"][0]["tags"] == ["LangGraph"]
+    assert body["p_jobs"][0]["source_department"] == "Research"
     # Close-safety args are omitted unless set, keeping default calls compatible.
     assert not {"p_allow_empty", "p_force_close", "p_keep_ids", "p_fetched_count"} & body.keys()
 

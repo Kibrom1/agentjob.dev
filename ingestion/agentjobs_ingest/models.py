@@ -53,6 +53,9 @@ class NormalizedJob:
     salary_min: int | None = None
     salary_max: int | None = None
     salary_currency: str = "USD"
+    #: Part of the classifier input, stored so it can be rebuilt from the row.
+    #: "" = the posting has no department, None = not recorded.
+    source_department: str | None = None
 
     def to_payload(self) -> dict[str, object]:
         return asdict(self)

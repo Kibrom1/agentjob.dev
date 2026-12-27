@@ -13,7 +13,7 @@ from agentjobs_ingest.classify import assess_relevance
 from agentjobs_ingest.config import SourceConfig
 from agentjobs_ingest.http import FetchError, NotFoundError
 from agentjobs_ingest.models import FetchResult, NormalizedJob, SourceReport
-from agentjobs_ingest.normalize import html_to_markdown, normalize
+from agentjobs_ingest.normalize import classifier_input, html_to_markdown, normalize
 from agentjobs_ingest.supabase import MAX_BATCH, DatabaseError
 
 log = logging.getLogger(__name__)
@@ -39,8 +39,8 @@ class Database(Protocol):
 def select_jobs(result: FetchResult, source: SourceConfig, report: SourceReport) -> list[NormalizedJob]:
     jobs: dict[str, NormalizedJob] = {}
     for posting in result.postings:
-        body = f"{posting.department or ''}\n{html_to_markdown(posting.description_html)}"
-        if not assess_relevance(posting.title, body).relevant:
+        title, body = classifier_input(posting.title, posting.department, html_to_markdown(posting.description_html))
+        if not assess_relevance(title, body).relevant:
             continue
         job = normalize(posting, source)
         if job is None:

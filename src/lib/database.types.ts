@@ -138,6 +138,38 @@ export type Database = {
         };
         Relationships: [];
       };
+      eval_postings: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          job_id: string | null;
+          title: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          id: string;
+          job_id?: string | null;
+          title: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          job_id?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "eval_postings_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "jobs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       jobs: {
         Row: {
           apply_url: string;
@@ -156,12 +188,15 @@ export type Database = {
           job_type: Database["public"]["Enums"]["job_type"];
           location: string;
           published_at: string | null;
+          rejected_at: string | null;
+          rejection_reason: string | null;
           salary_currency: string;
           salary_max: number | null;
           salary_min: number | null;
           search_vector: unknown;
           slug: string;
           source: Database["public"]["Enums"]["job_source"];
+          source_department: string | null;
           source_name: string | null;
           status: Database["public"]["Enums"]["job_status"];
           stripe_checkout_session_id: string | null;
@@ -187,12 +222,15 @@ export type Database = {
           job_type?: Database["public"]["Enums"]["job_type"];
           location: string;
           published_at?: string | null;
+          rejected_at?: string | null;
+          rejection_reason?: string | null;
           salary_currency?: string;
           salary_max?: number | null;
           salary_min?: number | null;
           search_vector?: never;
           slug?: string;
           source?: Database["public"]["Enums"]["job_source"];
+          source_department?: string | null;
           source_name?: string | null;
           status?: Database["public"]["Enums"]["job_status"];
           stripe_checkout_session_id?: string | null;
@@ -218,12 +256,15 @@ export type Database = {
           job_type?: Database["public"]["Enums"]["job_type"];
           location?: string;
           published_at?: string | null;
+          rejected_at?: string | null;
+          rejection_reason?: string | null;
           salary_currency?: string;
           salary_max?: number | null;
           salary_min?: number | null;
           search_vector?: never;
           slug?: string;
           source?: Database["public"]["Enums"]["job_source"];
+          source_department?: string | null;
           source_name?: string | null;
           status?: Database["public"]["Enums"]["job_status"];
           stripe_checkout_session_id?: string | null;
@@ -416,7 +457,7 @@ export type Database = {
         Returns: Json;
       };
       admin_update_job: {
-        Args: { p_action: string; p_days?: number; p_job_id: string };
+        Args: { p_action: string; p_days?: number; p_job_id: string; p_reason?: string };
         Returns: Database["public"]["Tables"]["jobs"]["Row"];
       };
       are_valid_tags: {

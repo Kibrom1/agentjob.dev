@@ -1,0 +1,70 @@
+name: Relevance eval
+
+# Scores a change to the relevance filter or its labels against the base branch and
+# fails when precision or recall drops. See ingestion/eval/README.md.
+#
+# `pull_request`, never `pull_request_target`: a pull request from a fork gets no
+# secret, so it fails with a message instead of running strangers' code next to one.
+on:
+  pull_request:
+    paths:
+      - ingestion/agentjobs_ingest/classify.py
+      - ingestion/agentjobs_ingest/evalset.py
+      - ingestion/agentjobs_ingest/evalstore.py
+      - ingestion/agentjobs_ingest/cli.py
+      - ingestion/eval/labels.tsv
+      - .github/workflows/relevance-eval.yml
+
+concurrency:
+  group: relevance-eval-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Relevance filter is not worse than the base branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The checkout is the merge commit; its first parent is the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ingestion/pyproject.toml
+      - run: pip install -e ingestion
+      - name: Install psql if the runner has none
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client)
+      - name: Take the base branch's filter and labels
+        run: |
+          mkdir -p "$RUNNER_TEMP/base"
+          git show HEAD^1:ingestion/agentjobs_ingest/classify.py > "$RUNNER_TEMP/base/classify.py"
+          if git cat-file -e HEAD^1:ingestion/eval/labels.tsv 2>/dev/null; then
+            git show HEAD^1:ingestion/eval/labels.tsv > "$RUNNER_TEMP/base/labels.tsv"
+          else
+            echo "The base branch has no labels file; every label is listed as added."
+          fi
+      # The only step that sees the credential. The text stays in the runner's
+      # temporary folder: it is never uploaded or cached.
+      - name: Download the private posting text
+        env:
+          EVAL_DATABASE_URL: ${{ secrets.EVAL_DATABASE_URL }}
+        run: python -m agentjobs_ingest eval fetch --postings "$RUNNER_TEMP/bodies.json"
+      - name: Compare with the base branch
+        run: |
+          args=(--postings "$RUNNER_TEMP/bodies.json" --base-classifier "$RUNNER_TEMP/base/classify.py")
+          if [[ -f "$RUNNER_TEMP/base/labels.tsv" ]]; then args+=(--base-labels "$RUNNER_TEMP/base/labels.tsv"); fi
+          status=0
+          python -m agentjobs_ingest eval compare "${args[@]}" > "$RUNNER_TEMP/result.txt" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/result.txt"
+          { echo '```text'; cat "$RUNNER_TEMP/result.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
