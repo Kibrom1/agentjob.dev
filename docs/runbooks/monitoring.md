@@ -55,7 +55,7 @@ Flag codes you will see:
 
 ## 3. Ingestion failures: GitHub Actions
 
-`.github/workflows/ingest.yml` runs daily at 11:15 UTC and runs the CLI with `--strict`, so any failed source
+`.github/workflows/ingest.yml` runs daily at 05:15 UTC and runs the CLI with `--strict`, so any failed source
 (including a board that 404s) turns the run red instead of passing quietly. A source that would close more than
 `max(5, 50%)` of its live jobs in one run is not closed: the run exits non-zero with status `close_skipped`
 and an `ALERT` log line.

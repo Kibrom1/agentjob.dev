@@ -2,9 +2,10 @@ name: Ingest jobs
 
 on:
   schedule:
-    # Daily at 11:15 UTC, about 2.75h before the 14:00 UTC digest cron so the
-    # Monday email always reads fresh data. Off the top of the hour to avoid the rush.
-    - cron: "15 11 * * *"
+    # Daily at 05:15 UTC. GitHub often starts scheduled runs hours late, so this
+    # leaves almost 9h before the 14:00 UTC digest cron for the Monday email to
+    # read fresh data. Off the top of the hour to avoid the rush.
+    - cron: "15 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
