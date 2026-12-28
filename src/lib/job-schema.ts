@@ -1,3 +1,4 @@
+import { tidyMarkdown } from "@/lib/description";
 import { resolveCountry, resolvePlace, isRemoteLabel, type Country } from "@/lib/geo";
 import { formatLocationSummary, formatSalaryRange, splitLocations } from "@/lib/format";
 import { markdownToHtml, markdownToPlainText } from "@/lib/markdown-html";
@@ -47,7 +48,7 @@ export function buildJobPostingJsonLd(
   options: { closesAt?: string | null; now?: number } = {},
 ): Record<string, unknown> {
   const now = options.now ?? Date.now();
-  const html = markdownToHtml(job.description);
+  const html = markdownToHtml(tidyMarkdown(job.description));
   const datePosted = isoDate(job.published_at, now);
   const validThrough = isoDate(options.closesAt, Number.POSITIVE_INFINITY);
 

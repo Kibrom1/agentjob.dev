@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveCompanyIntroLast } from "@/lib/description";
+import { moveCompanyIntroLast, tidyMarkdown } from "@/lib/description";
 
 const role = "## **About the role**\n\n" + "You will build agents. ".repeat(12).trim();
 
@@ -18,5 +18,22 @@ describe("moveCompanyIntroLast", () => {
     ["the heading is about the role", `${role}`],
   ])("leaves the text alone when %s", (_why, text) => {
     expect(moveCompanyIntroLast(text)).toBe(text);
+  });
+});
+
+describe("tidyMarkdown", () => {
+  it.each([
+    ["**Field of study:**A field", "**Field of study:** A field"],
+    ["***PLEASE NOTE:****Our policy*", "***PLEASE NOTE:*** *Our policy*"],
+    ["**PLEASE NOTE:***Our policy*", "**PLEASE NOTE:** *Our policy*"],
+    ["Text ****: more", "Text : more"],
+    ["**PLEASE NOTE****:**Due to", "**PLEASE NOTE:** Due to"],
+    ["## \nBody", "Body"],
+  ])("repairs %j", (input, expected) => {
+    expect(tidyMarkdown(input)).toBe(expected);
+  });
+
+  it.each(["**bold** text", "a **b**c", "**Note:** fine", "- item (**x**)", "## Heading\n\nBody"])("leaves %j alone", (text) => {
+    expect(tidyMarkdown(text)).toBe(text);
   });
 });
