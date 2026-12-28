@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { listLiveJobSlugs } from "@/lib/jobs";
+import { LANDING_WORKPLACES } from "@/lib/landing";
+import { buildJobSearchHref } from "@/lib/search-params";
 import { LEGAL_PATHS } from "@/lib/legal";
 import { absoluteUrl } from "@/lib/site";
 
@@ -10,6 +12,13 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const jobs = await listLiveJobSlugs();
   const newest = jobs[0]?.published_at;
+  // Only views with something on them; an empty page is not worth indexing.
+  const landingPaths = [
+    ...[...new Set(jobs.map((job) => job.category_slug))].map((category) => buildJobSearchHref({ page: 1, category })),
+    ...LANDING_WORKPLACES.filter((workplace) => jobs.some((job) => job.workplace_type === workplace)).map((workplace) =>
+      buildJobSearchHref({ page: 1, workplace }),
+    ),
+  ];
 
   return [
     {
@@ -28,6 +37,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.7,
     },
+    ...landingPaths.map((path) => ({
+      url: absoluteUrl(path),
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
     ...LEGAL_PATHS.map((path) => ({
       url: absoluteUrl(path),
       changeFrequency: "monthly" as const,
