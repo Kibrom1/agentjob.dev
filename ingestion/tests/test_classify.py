@@ -273,3 +273,46 @@ def test_safety_and_evaluation_in_the_text_do_not_make_an_evals_role():
 @pytest.mark.parametrize("title", ["Research Engineer, Safety", "Engineer, Model Evaluations", "Evals Engineer"])
 def test_the_same_words_in_a_title_still_do(title):
     assert classify_category(title, "You will build agents.") == "evals-observability"
+
+
+ORCHESTRATION_BODY = "You will build agentic workflows: agents that handle planning and orchestration."
+MULTI_AGENT_BODY = (
+    "Design multi-agent systems. You will own multi-agent coordination and how multiple agents hand off work. "
+) + ORCHESTRATION_BODY
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["Multi-Agent Systems Engineer", "Software Engineer, Multiagent", "Lead Multi-Agent Systems Architect"],
+)
+def test_a_multi_agent_title_is_filed_under_multi_agent_systems(title):
+    assert classify_category(title, ORCHESTRATION_BODY) == "multi-agent-systems"
+
+
+@pytest.mark.parametrize("title", ["Software Engineer", "Software Engineer, Agents"])
+def test_a_posting_that_keeps_naming_multi_agent_work_is_filed_there(title):
+    assert classify_category(title, MULTI_AGENT_BODY) == "multi-agent-systems"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "We build multi-agent products. " + ORCHESTRATION_BODY,
+        "Experience with CrewAI, AutoGen or multi-agent frameworks. " + ORCHESTRATION_BODY,
+    ],
+)
+def test_a_passing_multi_agent_mention_does_not_move_a_role(body):
+    assert classify_category("Software Engineer", body) == "agent-orchestration"
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Inference Engineer, Multi-Agent", "local-llm-infra"),
+        ("Evals Engineer", "evals-observability"),
+        ("Software Engineer, Agent Memory", "retrieval-memory"),
+        ("Agent Platform Engineer", "agent-orchestration"),
+    ],
+)
+def test_a_title_naming_other_work_keeps_its_category(title, expected):
+    assert classify_category(title, MULTI_AGENT_BODY) == expected
