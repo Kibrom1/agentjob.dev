@@ -19,6 +19,8 @@ type PreservedFilters = {
   category?: string;
   workplace?: string;
   tag?: string;
+  pay?: string;
+  sort?: string;
 };
 
 type JobSearchBoxProps = {
@@ -130,6 +132,8 @@ export function JobSearchBox({ preserved }: JobSearchBoxProps) {
       {preserved.category && <input type="hidden" name="category" value={preserved.category} />}
       {preserved.workplace && <input type="hidden" name="workplace" value={preserved.workplace} />}
       {preserved.tag && <input type="hidden" name="tag" value={preserved.tag} />}
+      {preserved.pay && <input type="hidden" name="pay" value={preserved.pay} />}
+      {preserved.sort && <input type="hidden" name="sort" value={preserved.sort} />}
 
       {/* Direct sibling of the input so `peer-placeholder-shown` can hide it when empty. */}
       <button

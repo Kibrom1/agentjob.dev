@@ -62,3 +62,18 @@ describe("search params", () => {
     expect(hasActiveFilters({ page: 1, tag: "MCP" })).toBe(true);
   });
 });
+
+describe("pay filters", () => {
+  it("round-trips the pay filter and sort through the URL", () => {
+    const filters = parseJobSearchParams({ pay: "listed", sort: "pay", page: "2" });
+    expect(filters).toMatchObject({ payListed: true, sortByPay: true, page: 2 });
+    expect(buildJobSearchHref(filters, { page: 2 })).toBe("/?pay=listed&sort=pay&page=2");
+    expect(buildJobSearchHref(filters, { payListed: undefined })).toBe("/?sort=pay");
+    expect(hasActiveFilters(filters)).toBe(true);
+  });
+
+  it("drops unknown values", () => {
+    const filters = parseJobSearchParams({ pay: "all", sort: "salary" });
+    expect(hasActiveFilters(filters)).toBe(false);
+  });
+});
