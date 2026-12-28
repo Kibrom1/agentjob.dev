@@ -36,6 +36,9 @@ export const siteConfig = {
   maxPage: 200,
 } as const;
 
+/** For pages that set their own `alternates`, which replaces the layout's. */
+export const RSS_ALTERNATE = { "application/rss+xml": "/feed.xml" };
+
 export function absoluteUrl(path: string): string {
   return new URL(path, siteConfig.url).toString();
 }

@@ -6,7 +6,7 @@ import { expandSearchQuery } from "@/lib/search-terms";
 import { siteConfig } from "@/lib/site";
 import { getPublicDbClient } from "@/lib/supabase/server";
 import { isValidSlug } from "@/lib/validation";
-import type { Category, JobDetail, JobSearchFilters, JobSearchResult } from "@/lib/types";
+import type { Category, JobDetail, JobSearchFilters, JobSearchResult, WorkplaceType } from "@/lib/types";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -106,18 +106,18 @@ export const getJobBySlug = cache(async (slug: string): Promise<JobDetail | null
   };
 });
 
-export type SitemapJob = { slug: string; published_at: string };
+export type SitemapJob = { slug: string; published_at: string; category_slug: string; workplace_type: WorkplaceType };
 
 export async function listLiveJobSlugs(limit = 5000): Promise<SitemapJob[]> {
   const { data, error } = await getPublicDbClient()
     .from("jobs")
-    .select("slug, published_at")
+    .select("slug, published_at, category_slug, workplace_type")
     .order("published_at", { ascending: false })
     .limit(limit);
 
   if (error) throw toDataAccessError("listLiveJobSlugs", error);
 
-  return data.flatMap((row) => (row.published_at ? [{ slug: row.slug, published_at: row.published_at }] : []));
+  return data.flatMap(({ published_at, ...row }) => (published_at ? [{ ...row, published_at }] : []));
 }
 
 /** Every live listing's company and title, read in pages under the API's row cap. */

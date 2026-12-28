@@ -11,10 +11,12 @@ import { Pagination } from "@/components/pagination";
 import { SubscribeCard } from "@/components/subscribe-card";
 import { groupJobs } from "@/lib/group-jobs";
 import { listCategories, searchJobs } from "@/lib/jobs";
+import { landingFor } from "@/lib/landing";
+import { pageMetadata } from "@/lib/page-metadata";
 import { searchTitle } from "@/lib/search-title";
 import { buildJobSearchHref, hasActiveFilters, parseJobSearchParams, type RawSearchParams } from "@/lib/search-params";
 import { Constants } from "@/lib/database.types";
-import { siteConfig } from "@/lib/site";
+import { RSS_ALTERNATE, siteConfig } from "@/lib/site";
 import { WORKPLACE_LABELS, type JobSearchFilters } from "@/lib/types";
 
 /** The inline digest prompt appears after this many cards. */
@@ -26,13 +28,20 @@ type HomePageProps = {
 
 export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
   const filters = parseJobSearchParams(await searchParams);
-  // Filtered and paginated views are useful to people but duplicate content
-  // for crawlers; keep them out of the index while still following links.
-  if (hasActiveFilters(filters) || filters.page > 1) {
-    const category = filters.category ? (await listCategories()).find((c) => c.slug === filters.category) : undefined;
-    return { title: searchTitle(filters, category?.name), robots: { index: false, follow: true } };
+  if (!hasActiveFilters(filters) && filters.page === 1) return {};
+
+  const categories = await listCategories();
+  const category = categories.find((c) => c.slug === filters.category);
+  // Each view names its own address rather than inheriting the home page's.
+  const alternates = { canonical: buildJobSearchHref(filters, { page: filters.page }), types: RSS_ALTERNATE };
+
+  const landing = landingFor(filters, categories);
+  if (landing && (await searchJobs(filters)).total > 0) {
+    return { ...pageMetadata({ title: landing.heading, description: landing.description, path: landing.path }), alternates };
   }
-  return {};
+  // Other filtered and paginated views repeat those listings; keep them out of
+  // the index while still following their links.
+  return { title: searchTitle(filters, category?.name), alternates, robots: { index: false, follow: true } };
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
@@ -42,6 +51,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
   const activeCategory = filters.category ? categories.find((c) => c.slug === filters.category) : undefined;
   const filtered = hasActiveFilters(filters);
+  const landing = landingFor(filters, categories);
 
   const categoryChips: FilterChip[] = [
     { key: "all", label: "All roles", href: buildJobSearchHref(filters, { category: undefined }), active: !filters.category },
@@ -108,11 +118,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             {siteConfig.domain}
           </p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Jobs for engineers who build <span className="text-accent-600 dark:text-accent-400">AI agents</span>
+            {landing ? (
+              landing.heading
+            ) : (
+              <>
+                Jobs for engineers who build <span className="text-accent-600 dark:text-accent-400">AI agents</span>
+              </>
+            )}
           </h1>
           <p className="mt-4 max-w-2xl text-base text-pretty text-zinc-600 sm:text-lg dark:text-zinc-400">
-            Orchestration, multi-agent systems, tool-use backends and local LLM infrastructure — one focused board for
-            agent engineering roles.
+            {landing?.description ??
+              "Orchestration, multi-agent systems, tool-use backends and local LLM infrastructure — one focused board for agent engineering roles."}
           </p>
           <div className="mt-8 max-w-2xl">
             <Suspense fallback={<div className="h-12 rounded-xl border border-zinc-500 bg-white dark:border-zinc-500 dark:bg-zinc-900" />}>
