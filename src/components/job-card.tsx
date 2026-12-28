@@ -49,7 +49,7 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
             {job.is_featured && (
               <span className="rounded-full bg-accent-700 px-2 py-0.5 font-medium text-white">Featured</span>
             )}
-            <time dateTime={job.published_at} className="font-mono text-zinc-500 dark:text-zinc-400">
+            <time dateTime={job.published_at} title={formatDate(job.published_at)} className="relative z-10 font-mono text-zinc-500 dark:text-zinc-400">
               {formatRelativeTime(job.published_at, now)}
             </time>
           </div>
