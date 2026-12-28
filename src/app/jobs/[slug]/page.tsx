@@ -31,6 +31,9 @@ type JobPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/** Roughly what a search result shows before cutting a title off. */
+const TITLE_MAX = 65;
+
 export async function generateMetadata({ params }: JobPageProps): Promise<Metadata> {
   const { slug } = await params;
   const job = await getJobBySlug(slug);
@@ -41,7 +44,8 @@ export async function generateMetadata({ params }: JobPageProps): Promise<Metada
   const path = `/jobs/${job.slug}`;
 
   return {
-    title,
+    // Search results cut long titles off; the site name is what can go.
+    title: `${title} · ${siteConfig.name}`.length > TITLE_MAX ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     openGraph: { type: "article", siteName: siteConfig.name, title, description, url: path, publishedTime: job.published_at },
