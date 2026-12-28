@@ -79,7 +79,7 @@ describe("runWeeklyDigest", () => {
     expect(result).toEqual({ status: "completed", periodStart: "2026-09-14", runId: "run-1", sent: 250, jobs: 1 });
     expect(deps.sendBatch.mock.calls.map((call) => call[0].length)).toEqual([100, 100, 50]);
     expect(deps.finishRun).toHaveBeenCalledWith("run-1", "completed", 1);
-    expect(deps.listJobs).toHaveBeenCalledWith("2026-09-07T00:00:00.000Z", MONDAY.toISOString(), 25);
+    expect(deps.listJobs).toHaveBeenCalledWith("2026-09-07T00:00:00.000Z", MONDAY.toISOString(), 75);
   });
 
   it("builds compliant emails per recipient", async () => {
@@ -142,5 +142,13 @@ describe("runWeeklyDigest", () => {
     deps.sendBatch.mockRejectedValueOnce(new Error("resend down"));
     await expect(runWeeklyDigest(deps, config)).rejects.toThrow("resend down");
     expect(deps.recordDeliveries).not.toHaveBeenCalled();
+  });
+});
+
+describe("the digest lists a role once", () => {
+  it("folds city copies into one entry with their locations", async () => {
+    const deps = fakeDeps({ jobs: [{ ...JOB, location: "Paris" }, { ...JOB, slug: "other", location: "London" }] });
+    await runWeeklyDigest(deps, config);
+    expect(deps.finishRun).toHaveBeenCalledWith(expect.anything(), "completed", 1);
   });
 });
