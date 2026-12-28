@@ -218,3 +218,34 @@ def test_inference_infrastructure_role_qualifies_without_agent_terms():
 )
 def test_inference_infrastructure_needs_title_model_and_serving_stack(title, body):
     assert not assess_relevance(title, body).relevant
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Sr. Staff Certification Platform Engineer",
+        "SAP Technical Lead",
+        "AV Engineer, Platform & Automation",
+        "Staff+ Software Engineer, People Products",
+        "Software Engineer, Workplace Systems",
+        "Senior Software Engineer, Digital Employee Experience",
+        "Senior Backend Engineer, Enterprise Readiness & Identity",
+        "Software Engineer, Trust & Safety",
+        "Site Reliability Engineer, AI Systems",
+        "Senior Software Engineer, Full-stack",
+    ],
+)
+def test_internal_and_operations_roles_stay_off(title):
+    assert assess_relevance(title, REAL).reason == "domain title"
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Agent Identity Engineer",
+        "Site Reliability Engineer, Agent Platform",
+        "Senior Fullstack Engineer, AI Observability & Evals Platform",
+    ],
+)
+def test_the_exclusions_leave_agent_titles_and_product_fullstack_roles(title):
+    assert assess_relevance(title, REAL).relevant

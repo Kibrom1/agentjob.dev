@@ -72,7 +72,13 @@ CORE_TERMS = AGENT_TERMS + LLM_TERMS
 # qualifies (e.g. "Agent Security Engineer").
 DOMAIN_TITLE_DENY = re.compile(
     r"\b(bioinformatics|biolog\w*|chemi\w*|drug|clinical|discovery|forecast\w*|data\s+scien\w*|"
-    r"security|fraud|actuar\w*|quant|hardware|mechanical|electrical|supply\s+chain|ads?|growth)\b",
+    r"security|fraud|actuar\w*|quant|hardware|mechanical|electrical|supply\s+chain|ads?|growth|"
+    # Internal tooling and company-operations teams whose postings name agents
+    # only as a skill, a side topic or part of the company description.
+    r"certification|sap|av|people\s+products|workplace|employee\s+experience|identity|"
+    r"trust\s*(?:&|and)\s*safety|site\s+reliability)\b"
+    # A bare "Full-stack" title says nothing about what is being built.
+    r"|,\s*full[-\s]?stack\s*$",
     re.IGNORECASE,
 )
 
