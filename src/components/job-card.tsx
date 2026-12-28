@@ -84,7 +84,7 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
                 <Link
                   href={`/jobs/${other.slug}` as Route}
                   prefetch={false}
-                  className="relative z-10 font-medium underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  className="relative z-10 inline-block py-1 font-medium underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   {otherLabels[index]}
                 </Link>
