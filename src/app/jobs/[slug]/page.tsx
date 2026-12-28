@@ -5,6 +5,7 @@ import { ApplyLink } from "@/components/apply-link";
 import { CompanyLogo } from "@/components/company-logo";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
+import { RelatedJobs } from "@/components/related-jobs";
 import { SourceAttribution } from "@/components/source-attribution";
 import { SubscribeCard } from "@/components/subscribe-card";
 import { TagList } from "@/components/tag-list";
@@ -172,7 +173,9 @@ export default async function JobPage({ params }: JobPageProps) {
             <Markdown>{job.description}</Markdown>
           </div>
 
-          <div className="hidden border-t border-zinc-200 pt-8 lg:block dark:border-zinc-800">{applyButton("w-full sm:w-auto", "bottom")}</div>
+          <div className="hidden border-t border-zinc-200 py-8 lg:block dark:border-zinc-800">{applyButton("w-full sm:w-auto", "bottom")}</div>
+
+          <RelatedJobs job={job} />
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
