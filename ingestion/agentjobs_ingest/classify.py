@@ -236,10 +236,57 @@ TITLE_ONLY_TERMS: dict[str, list[re.Pattern[str]]] = {
 }
 
 
+# Multi-agent work is named by one phrase, while orchestration collects "agents",
+# "workflows" and "planning" from almost any posting, so counting distinct terms
+# never files a job under multi-agent systems. It is decided by name instead.
+# Framework names are left out: postings list them as examples of experience.
+MULTI_AGENT_MENTION = re.compile(
+    r"(?<![a-z0-9])(multi[-\s]?agents?|multiple\s+(ai\s+)?agents|agent[-\s]swarms?|agent[-\s]to[-\s]agent|"
+    r"collaborative\s+agents)(?![a-z0-9])",
+    re.IGNORECASE,
+)
+# A title naming one of these says more about the work than "multi-agent" does.
+SPECIALIST_CATEGORIES = frozenset({"local-llm-infra", "evals-observability", "retrieval-memory"})
+# Categories that win on words most agent postings contain.
+GENERIC_CATEGORIES = frozenset({"agent-orchestration", "agent-platform", "tool-use-backends"})
+# Once or twice can be a company describing its product.
+MIN_MULTI_AGENT_MENTIONS = 3
+
+
+def _title_categories(title: str) -> set[str]:
+    return {
+        slug
+        for slug, patterns in CATEGORY_RULES
+        if _distinct_hits(patterns + TITLE_ONLY_TERMS.get(slug, []), title)
+    }
+
+
 def classify_category(title: str, body: str) -> str:
+    in_title = _title_categories(title)
+    # Specialist work named in the title wins: otherwise the everyday agent
+    # wording of the text outvotes it.
+    if specialist := in_title & SPECIALIST_CATEGORIES:
+        return _scored_category(title, body, specialist)
+    if MULTI_AGENT_MENTION.search(title):
+        return "multi-agent-systems"
+
+    best_slug = _scored_category(title, body)
+    if (
+        best_slug in GENERIC_CATEGORIES
+        # "Agent" alone does not narrow the work down; any other category does.
+        and in_title <= {"agent-orchestration"}
+        and len(MULTI_AGENT_MENTION.findall(body)) >= MIN_MULTI_AGENT_MENTIONS
+    ):
+        return "multi-agent-systems"
+    return best_slug
+
+
+def _scored_category(title: str, body: str, only: set[str] | None = None) -> str:
     best_slug = DEFAULT_CATEGORY
     best_score = 0.0
     for slug, patterns in CATEGORY_RULES:
+        if only is not None and slug not in only:
+            continue
         in_title = _distinct_hits(patterns + TITLE_ONLY_TERMS.get(slug, []), title)
         score = 3.0 * in_title + _distinct_hits(patterns, body)
         if score > best_score:
