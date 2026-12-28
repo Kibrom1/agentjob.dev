@@ -147,7 +147,7 @@ describe("runWeeklyDigest", () => {
 
 describe("the digest lists a role once", () => {
   it("folds city copies into one entry with their locations", async () => {
-    const deps = fakeDeps({ jobs: [{ ...JOB, location: "Paris" }, { ...JOB, slug: "other", location: "London" }] });
+    const deps = fakeDeps({ jobs: [{ ...JOB, is_featured: false, location: "Paris" }, { ...JOB, is_featured: false, slug: "other", location: "London" }] });
     await runWeeklyDigest(deps, config);
     expect(deps.finishRun).toHaveBeenCalledWith(expect.anything(), "completed", 1);
   });
