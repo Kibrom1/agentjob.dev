@@ -62,6 +62,13 @@ describe("geo", () => {
     expect(resolveCountry("Remote (US)")?.code).toBe("US");
     expect(resolveCountry("Toronto, ON")?.code).toBe("CA");
     expect(resolveCountry("London")?.code).toBe("GB");
+    // A known city's own country code is not a US state.
+    expect(resolveCountry("Berlin, DE")?.code).toBe("DE");
+    expect(resolveCountry("Bengaluru, IN")?.code).toBe("IN");
+    expect(resolveCountry("Tel Aviv, IL")?.code).toBe("IL");
+    expect(resolveCountry("Toronto, CA")?.code).toBe("CA");
+    expect(resolveCountry("Dublin, CA")?.code).toBe("US");
+    expect(resolvePlace("Berlin, DE")).toEqual({ locality: "Berlin", country: { code: "DE", name: "Germany" } });
     expect(resolveCountry("Remote-Friendly (Travel-Required)")).toBeNull();
   });
   it("splits a place into locality, region and country", () => {
