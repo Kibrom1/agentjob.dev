@@ -22,8 +22,8 @@ export async function RelatedJobs({ job }: { job: JobDetail }) {
 
   return (
     <>
-      <RoleList id="same-role" heading="Same role, other locations" jobs={elsewhere} describe={(other) => other.location} />
-      <RoleList id="similar-roles" heading="Similar roles" jobs={similar} describe={(other) => other.company} />
+      <RoleList id="same-role" heading="Same role, other locations" jobs={elsewhere} describe={(other) => formatLocationSummary(other.location).display || other.location} />
+      <RoleList id="similar-roles" heading="Similar roles" jobs={similar} describe={(other) => `${other.company} · ${formatLocationSummary(other.location).display || other.location}`} />
     </>
   );
 }
@@ -52,7 +52,7 @@ function RoleList({ id, heading, jobs, describe }: RoleListProps) {
                 {other.title}
               </Link>
               <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                {[formatLocationSummary(where).display || where, salary].filter(Boolean).join(" · ")}
+                {[where, salary].filter(Boolean).join(" · ")}
               </p>
             </li>
           );
