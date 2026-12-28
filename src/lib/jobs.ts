@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { PostgrestError } from "@supabase/supabase-js";
+import type { CompanyRole } from "@/lib/companies";
 import { siteConfig } from "@/lib/site";
 import { getPublicDbClient } from "@/lib/supabase/server";
 import { isValidSlug } from "@/lib/validation";
@@ -113,6 +114,24 @@ export async function listLiveJobSlugs(limit = 5000): Promise<SitemapJob[]> {
   if (error) throw toDataAccessError("listLiveJobSlugs", error);
 
   return data.flatMap((row) => (row.published_at ? [{ slug: row.slug, published_at: row.published_at }] : []));
+}
+
+/** Every live listing's company and title, read in pages under the API's row cap. */
+export async function listLiveCompanyRoles(): Promise<CompanyRole[]> {
+  const PAGE = 1000;
+  const rows: CompanyRole[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await getPublicDbClient()
+      .from("jobs")
+      .select("slug, title, company, location")
+      .order("published_at", { ascending: false })
+      .order("id")
+      .range(from, from + PAGE - 1);
+
+    if (error) throw toDataAccessError("listLiveCompanyRoles", error);
+    rows.push(...data);
+    if (data.length < PAGE) return rows;
+  }
 }
 
 export async function checkDatabaseHealth(): Promise<{ ok: true; latencyMs: number } | { ok: false; latencyMs: number }> {
