@@ -251,7 +251,7 @@ TAG_RULES: list[tuple[str, re.Pattern[str]]] = [
         ("MCP", r"mcp|model\s+context\s+protocol"),
         ("Multi-Agent", r"multi[-\s]?agents?"),
         ("RAG", r"rag|retrieval[-\s]augmented"),
-        ("Evals", r"evals?|evaluation\s+harness"),
+        ("Evals", r"evals?|(llm|agent|model)\s+evaluations?|evaluation\s+(harness|framework|pipeline|suite)e?s?"),
         ("vLLM", r"vllm"),
         ("llama.cpp", r"llama\.cpp"),
         ("Ollama", r"ollama"),
@@ -268,7 +268,8 @@ TAG_RULES: list[tuple[str, re.Pattern[str]]] = [
         ("Go", r"golang|go\s+\(golang\)"),
         ("Rust", r"rust"),
     )
-    for pattern in [re.compile(rf"(?<![a-z0-9]){pattern}(?![a-z0-9])", re.IGNORECASE)]
+    # Grouped, so both boundaries apply to every alternative.
+    for pattern in [re.compile(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", re.IGNORECASE)]
 ]
 
 MAX_TAGS = 12
