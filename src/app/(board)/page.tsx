@@ -64,6 +64,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   const payChips: FilterChip[] = [
     {
+      key: "posted-week",
+      label: "Posted this week",
+      href: buildJobSearchHref(filters, { postedThisWeek: filters.postedThisWeek ? undefined : true }),
+      active: Boolean(filters.postedThisWeek),
+    },
+    {
       key: "pay-listed",
       label: "Pay listed",
       href: buildJobSearchHref(filters, { payListed: filters.payListed ? undefined : true }),
@@ -88,6 +94,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     ...(filters.workplace ? [{ label: WORKPLACE_LABELS[filters.workplace], href: buildJobSearchHref(filters, { workplace: undefined }) }] : []),
     ...(filters.tag ? [{ label: `tag ${filters.tag}`, href: buildJobSearchHref(filters, { tag: undefined }) }] : []),
     ...(filters.payListed ? [{ label: "pay listed", href: buildJobSearchHref(filters, { payListed: undefined }) }] : []),
+    ...(filters.postedThisWeek ? [{ label: "posted this week", href: buildJobSearchHref(filters, { postedThisWeek: undefined }) }] : []),
   ];
 
   return (
@@ -114,6 +121,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   tag: filters.tag,
                   pay: filters.payListed ? "listed" : undefined,
                   sort: filters.sortByPay ? "pay" : undefined,
+                  posted: filters.postedThisWeek ? "week" : undefined,
                 }}
               />
             </Suspense>
@@ -126,7 +134,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <div className="space-y-3">
             <FilterChips label="Filter by category" chips={categoryChips} />
             <FilterChips label="Filter by workplace" chips={workplaceChips} />
-            <FilterChips label="Pay" chips={payChips} />
+            <FilterChips label="Date and pay" chips={payChips} />
           </div>
 
           <ResultsSummary
@@ -233,6 +241,7 @@ function ResultsSummary({ total, filters, categoryName, clearHref, clearTagHref 
   if (categoryName) context.push(`in ${categoryName}`);
   if (filters.workplace) context.push(`· ${WORKPLACE_LABELS[filters.workplace]}`);
   if (filters.payListed) context.push("· with pay listed");
+  if (filters.postedThisWeek) context.push("· posted this week");
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

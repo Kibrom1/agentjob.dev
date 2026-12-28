@@ -42,6 +42,7 @@ export type JobSearchFilters = {
   payListed?: boolean;
   /** Highest pay first instead of newest. */
   sortByPay?: boolean;
+  postedThisWeek?: boolean;
   tag?: string;
   page: number;
 };

@@ -7,6 +7,8 @@ import { getPublicDbClient } from "@/lib/supabase/server";
 import { isValidSlug } from "@/lib/validation";
 import type { Category, JobDetail, JobSearchFilters, JobSearchResult } from "@/lib/types";
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
 export class DataAccessError extends Error {
   override readonly name = "DataAccessError";
 }
@@ -54,6 +56,7 @@ export async function searchJobs(filters: JobSearchFilters): Promise<JobSearchRe
     ...(filters.tag ? { p_tag: filters.tag } : {}),
     ...(filters.payListed ? { p_has_salary: true } : {}),
     ...(filters.sortByPay ? { p_sort: "salary" } : {}),
+    ...(filters.postedThisWeek ? { p_published_after: new Date(Date.now() - WEEK_MS).toISOString() } : {}),
   });
 
   if (error) throw toDataAccessError("searchJobs", error);
