@@ -4,7 +4,6 @@ const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;
 
 /** Escapes text for XML and drops the control characters XML 1.0 forbids. */
 export function escapeXml(value: string): string {
-  // eslint-disable-next-line no-control-regex
   return value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/[&<>"']/g, (char) => ENTITIES[char]!);
 }
 
