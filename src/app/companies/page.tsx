@@ -1,6 +1,7 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { groupByCompany } from "@/lib/companies";
+import { formatLocationSummary } from "@/lib/format";
 import { listLiveCompanyRoles } from "@/lib/jobs";
 
 export const metadata: Metadata = {
@@ -44,9 +45,10 @@ export default async function CompaniesPage() {
                     <Link href={`/jobs/${role.slug}` as Route} prefetch={false} className="hover:underline">
                       {role.title}
                     </Link>
-                    {role.listings > 1 && (
-                      <span className="text-sm text-zinc-500 dark:text-zinc-400"> · {role.listings} locations</span>
-                    )}
+                    <span className="text-sm text-zinc-500 dark:text-zinc-400">
+                      {" · "}
+                      {role.listings > 1 ? `${role.listings} listings` : formatLocationSummary(role.location).display || role.location}
+                    </span>
                   </li>
                 ))}
               </ul>

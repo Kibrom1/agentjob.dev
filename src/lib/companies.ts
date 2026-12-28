@@ -4,7 +4,7 @@ export type Company = {
   name: string;
   anchor: string;
   /** One entry per title, with the number of listings behind it. */
-  roles: Array<{ slug: string; title: string; listings: number }>;
+  roles: Array<{ slug: string; title: string; location: string; listings: number }>;
   listings: number;
 };
 
@@ -32,7 +32,7 @@ export function groupByCompany(jobs: readonly CompanyRole[]): Company[] {
     company.listings += 1;
     const role = company.roles.find((r) => r.title.toLowerCase() === job.title.toLowerCase());
     if (role) role.listings += 1;
-    else company.roles.push({ slug: job.slug, title: job.title, listings: 1 });
+    else company.roles.push({ slug: job.slug, title: job.title, location: job.location, listings: 1 });
   }
   return [...companies.values()].sort((a, b) => b.listings - a.listings || a.name.localeCompare(b.name));
 }
