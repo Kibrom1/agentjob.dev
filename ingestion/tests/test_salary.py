@@ -44,3 +44,18 @@ def test_a_hybrid_policy_counts_only_when_the_board_says_nothing():
     assert infer_workplace("London, UK", "London, UK", policy) == "hybrid"
     assert infer_workplace("Remote", "Remote", policy) == "remote"
     assert infer_workplace("London, UK", "London, UK", "Great team.") == "onsite"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("This role can be remote.", "remote"),
+        ("We welcome remote applicants located near our offices.", "remote"),
+        ("This is a Hybrid role, based in Bengaluru.", "hybrid"),
+        ("**Location: Germany (Remote/Hybrid)** - will require travel", "hybrid"),
+        ("Experience with remote development environments.", "onsite"),
+        ("We run a hybrid cloud.", "onsite"),
+    ],
+)
+def test_reads_what_the_posting_says_about_the_role(text, expected):
+    assert infer_workplace(None, "Berlin, Germany", text) == expected

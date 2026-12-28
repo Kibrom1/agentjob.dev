@@ -68,8 +68,17 @@ def classifier_input(title: str, department: str | None, description: str) -> tu
     return clip(title, TITLE_MAX), f"{department or ''}\n{truncate_markdown(description)}"
 
 
-# A company-wide statement in the posting. Only used when the board itself says nothing.
-_HYBRID_POLICY = re.compile(r"location[-\s]based\s+hybrid\s+policy", re.IGNORECASE)
+# Statements about this role in the posting text, read only when the board says
+# nothing. Narrow on purpose: "remote development environments" is not a
+# workplace. "Remote/Hybrid" means some office time, so hybrid is checked first.
+_HYBRID_STATEMENT = re.compile(
+    r"location[-\s]based\s+hybrid\s+policy|this\s+is\s+a\s+hybrid\s+(role|position)|\(remote\s*/\s*hybrid\b",
+    re.IGNORECASE,
+)
+_REMOTE_STATEMENT = re.compile(
+    r"this\s+(role|position)\s+can\s+be\s+remote|welcome\s+remote\s+applicants|open\s+to\s+remote\s+locations",
+    re.IGNORECASE,
+)
 
 
 def infer_workplace(hint: str | None, location: str, description: str = "") -> WorkplaceType:
@@ -81,7 +90,9 @@ def infer_workplace(hint: str | None, location: str, description: str = "") -> W
             return "remote"
         if lowered.replace("-", "").replace(" ", "") in ("onsite", "inoffice", "office"):
             return "onsite"
-    return "hybrid" if _HYBRID_POLICY.search(description) else "onsite"
+    if _HYBRID_STATEMENT.search(description):
+        return "hybrid"
+    return "remote" if _REMOTE_STATEMENT.search(description) else "onsite"
 
 
 _EMPLOYMENT_MAP: dict[str, JobType] = {
