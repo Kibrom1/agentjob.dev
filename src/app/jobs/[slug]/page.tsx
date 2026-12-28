@@ -6,6 +6,7 @@ import { CompanyLogo } from "@/components/company-logo";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { RelatedJobs } from "@/components/related-jobs";
+import { ShareButton } from "@/components/share-button";
 import { SourceAttribution } from "@/components/source-attribution";
 import { moveCompanyIntroLast } from "@/lib/description";
 import { SubscribeCard } from "@/components/subscribe-card";
@@ -14,7 +15,7 @@ import { buildApplyHref, formatDate, formatLocationSummary, formatSalaryRange, s
 import { buildBreadcrumbJsonLd, buildJobMetaDescription, buildJobPostingJsonLd } from "@/lib/job-schema";
 import { getJobBySlug } from "@/lib/jobs";
 import { buildJobSearchHref } from "@/lib/search-params";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { JOB_TYPE_LABELS, WORKPLACE_LABELS } from "@/lib/types";
 
 // Rendered on first request, then served from cache and refreshed at most
@@ -165,6 +166,9 @@ export default async function JobPage({ params }: JobPageProps) {
                 </span>
               )}
               <TagList tags={job.tags} hrefForTag={hrefForTag} className="mt-4" />
+              <div className="mt-4">
+                <ShareButton url={absoluteUrl(`/jobs/${job.slug}`)} title={`${job.title} at ${job.company}`} />
+              </div>
               {/* Mobile Apply lives in the sticky bar below; only the no-link notice shows here. */}
               {!applyHref && applyButton("mt-6 lg:hidden", "top")}
             </div>
