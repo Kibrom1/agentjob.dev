@@ -11,6 +11,7 @@ import { Pagination } from "@/components/pagination";
 import { SubscribeCard } from "@/components/subscribe-card";
 import { groupJobs } from "@/lib/group-jobs";
 import { listCategories, searchJobs } from "@/lib/jobs";
+import { searchTitle } from "@/lib/search-title";
 import { buildJobSearchHref, hasActiveFilters, parseJobSearchParams, type RawSearchParams } from "@/lib/search-params";
 import { Constants } from "@/lib/database.types";
 import { siteConfig } from "@/lib/site";
@@ -28,7 +29,8 @@ export async function generateMetadata({ searchParams }: HomePageProps): Promise
   // Filtered and paginated views are useful to people but duplicate content
   // for crawlers; keep them out of the index while still following links.
   if (hasActiveFilters(filters) || filters.page > 1) {
-    return { robots: { index: false, follow: true } };
+    const category = filters.category ? (await listCategories()).find((c) => c.slug === filters.category) : undefined;
+    return { title: searchTitle(filters, category?.name), robots: { index: false, follow: true } };
   }
   return {};
 }
