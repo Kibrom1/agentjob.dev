@@ -28,7 +28,8 @@ fi
 # shellcheck disable=SC2086
 git diff --quiet $range -- . \
   ':(exclude)docs' ':(exclude)tests' ':(exclude)ingestion' ':(exclude).github' \
-  ':(exclude)db' ':(exclude)supabase' ':(exclude)scripts' ':(exclude)*.md' 2>/dev/null
+  ':(exclude)db' ':(exclude)supabase' ':(exclude)scripts' ':(exclude)*.md' \
+  ':(exclude)aidlc' ':(exclude)vercel-ignore-build.sh' 2>/dev/null
 status=$?
 
 if [ "$status" -eq 0 ]; then

@@ -43,7 +43,7 @@ From the plan; none of this can be done by a developer or agent.
 
 1. Review and merge PR #7 (`20260917000200_revoke_ingestion_runs_client_grants.sql`).
 2. Confirm which migrations prod has applied: `supabase migration list` against the prod project.
-3. After WP-2 merges: `supabase db push --dry-run`, then `supabase db push` (or paste each migration, in order,
+3. After WP-2 merges: `supabase db push --remote --dry-run`, then `supabase db push --remote` (or paste each migration, in order,
    into the Supabase SQL editor). Then `curl -s -o /dev/null -w "%{http_code}" https://<prod>/api/jobs/recent`
    must print 200. Apply WP-10's migration the same way when it merges.
 4. Vercel production environment variables (verify, do not assume): `CRON_SECRET`, `ADMIN_USERNAME`,
