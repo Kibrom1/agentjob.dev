@@ -192,3 +192,12 @@ describe("places a board writes without a country", () => {
     expect(data.jobLocation).toMatchObject({ address: { addressCountry: code } });
   });
 });
+
+describe("what a search preview opens with", () => {
+  it("skips the company introduction, headings and requisition numbers", () => {
+    const description = `## About Databricks\n\nWe are a data company with a very long story to tell.\n\n## The role\n\nGAQ427R224 You will build agents that plan and call tools for customers. ${"More detail about the work here. ".repeat(8)}`;
+    const meta = buildJobMetaDescription(job({ description, company: "Databricks" }));
+    expect(meta).toContain("You will build agents");
+    expect(meta).not.toMatch(/GAQ427R224|The role|data company/);
+  });
+});

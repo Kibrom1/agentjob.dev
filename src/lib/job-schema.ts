@@ -1,4 +1,4 @@
-import { tidyMarkdown } from "@/lib/description";
+import { moveCompanyIntroLast, tidyMarkdown } from "@/lib/description";
 import { resolveCountry, resolvePlace, isRemoteLabel, type Country } from "@/lib/geo";
 import { formatLocationSummary, formatSalaryRange, splitLocations } from "@/lib/format";
 import { markdownToHtml, markdownToPlainText } from "@/lib/markdown-html";
@@ -151,6 +151,18 @@ function clip(text: string, max: number): string {
  * Unique, specific meta description: "{Title} at {Company} · {location}, {workplace}
  * · {salary} · {stack}. {first sentence of the role}", clipped to 160 characters.
  */
+/** A board's requisition number at the start of a posting, such as "GAQ427R224" or "REQ-1234". */
+const REQUISITION = /^(?:req(?:uisition)?\s*(?:id)?\s*[:#]?\s*)?[A-Z]{1,5}[-_]?\d{2,}[A-Z0-9_-]*\s+/i;
+
+/** The role itself in plain text: company introduction last, no section headings. */
+function previewText(description: string): string {
+  const body = moveCompanyIntroLast(tidyMarkdown(description))
+    .split("\n")
+    .filter((line) => !/^\s*(#{1,6}\s|\*\*[^*\n]{0,80}\*\*\s*:?\s*$)/.test(line))
+    .join("\n");
+  return markdownToPlainText(body).replace(REQUISITION, "");
+}
+
 export function buildJobMetaDescription(job: JobDetail): string {
   const location = formatLocationSummary(job.location).display;
   const workplace = job.workplace_type === "unspecified" ? "" : WORKPLACE_LABELS[job.workplace_type];
@@ -163,7 +175,7 @@ export function buildJobMetaDescription(job: JobDetail): string {
   const room = META_MAX - head.length - 1;
   if (room < 40) return clip(head, META_MAX);
 
-  const plain = markdownToPlainText(job.description);
+  const plain = previewText(job.description);
   // Skip the generic "About {company}" boilerplate when a later sentence exists.
   const sentences = plain.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30);
   const lead = sentences.find((s) => !new RegExp(`^about\\s+${job.company}`, "i").test(s)) ?? sentences[0] ?? "";
