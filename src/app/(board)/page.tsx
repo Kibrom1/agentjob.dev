@@ -82,6 +82,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     buildJobSearchHref(filters, { tag: filters.tag === tag ? undefined : tag });
   const hrefForPage = (page: number): Route => buildJobSearchHref(filters, { page });
   const groups = groupJobs(result.jobs);
+  const removals: Array<{ label: string; href: Route }> = [
+    ...(filters.query ? [{ label: `search “${filters.query}”`, href: buildJobSearchHref(filters, { query: undefined }) }] : []),
+    ...(activeCategory ? [{ label: activeCategory.name, href: buildJobSearchHref(filters, { category: undefined }) }] : []),
+    ...(filters.workplace ? [{ label: WORKPLACE_LABELS[filters.workplace], href: buildJobSearchHref(filters, { workplace: undefined }) }] : []),
+    ...(filters.tag ? [{ label: `tag ${filters.tag}`, href: buildJobSearchHref(filters, { tag: undefined }) }] : []),
+    ...(filters.payListed ? [{ label: "pay listed", href: buildJobSearchHref(filters, { payListed: undefined }) }] : []),
+  ];
 
   return (
     <>
@@ -160,7 +167,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           ) : filtered ? (
             <EmptyState
               title="No roles match those filters"
-              description="Try a broader search term, or remove a filter. New roles are added every day."
+              description={
+                removals.length > 1 ? (
+                  <>
+                    <p>Remove one and try again:</p>
+                    <ul className="mt-2 flex flex-wrap justify-center gap-2">
+                      {removals.map((removal) => (
+                        <li key={removal.label}>
+                          <Link href={removal.href} scroll={false} className="underline underline-offset-2">
+                            {removal.label} ×
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ) : (
+                  "Try a broader search term, or remove the filter. New roles are added every day."
+                )
+              }
               action={{ label: "Clear all filters", href: buildJobSearchHref({ page: 1 }) }}
             />
           ) : filters.page > 1 ? (
