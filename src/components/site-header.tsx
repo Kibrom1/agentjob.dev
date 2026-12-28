@@ -15,6 +15,13 @@ export function SiteHeader() {
           >
             Browse jobs
           </NavLink>
+          <NavLink
+            href="/companies"
+            className="hidden rounded-md px-3 py-1.5 whitespace-nowrap text-zinc-600 sm:inline-flex transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            activeClassName="bg-zinc-100 font-medium !text-zinc-900 underline decoration-2 underline-offset-8 dark:bg-zinc-800 dark:!text-zinc-100"
+          >
+            Companies
+          </NavLink>
           <Link
             href={{ pathname: "/", hash: "subscribe" }}
             className="hidden rounded-md px-3 py-1.5 whitespace-nowrap text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 sm:inline-flex dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"

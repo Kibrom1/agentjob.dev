@@ -19,3 +19,22 @@ export function moveCompanyIntroLast(markdown: string): string {
   if (rest.length < MIN_REMAINDER) return markdown;
   return `${rest}\n\n${lines.slice(0, next).join("\n").trim()}`;
 }
+
+/** Bold ending in punctuation and run into the next word, which Markdown then shows as literal asterisks. */
+const RUN_ON_BOLD = /(\*\*(?=[^\s*])[^*\n]*?[^\p{L}\p{N}\s*]\*\*)(?=[\p{L}\p{N}]|\*[^*\s])/gu;
+
+const BOLD_ITALIC_BEFORE_ITALIC = /(\*\*\*[^*\s][^*\n]*?\*\*\*)(?=\*[^*\s])/g;
+
+/**
+ * Repairs Markdown converted from job-board HTML: bold run into the next word,
+ * and bold or headings with nothing in them.
+ */
+export function tidyMarkdown(markdown: string): string {
+  return markdown
+    .replace(BOLD_ITALIC_BEFORE_ITALIC, "$1 ")
+    // Two bold runs side by side are one.
+    .replace(/(?<=[^\s*])\*{4}(?=[^\s*])/g, "")
+    .replace(/(?<=^|\s)\*{4,}(?=[\s:.,;]|$)/gm, "")
+    .replace(RUN_ON_BOLD, "$1 ")
+    .replace(/^#{1,6}[ \t]*(?:\*\*[ \t]*\*\*)?[ \t]*$\n?/gm, "");
+}

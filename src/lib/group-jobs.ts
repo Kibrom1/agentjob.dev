@@ -29,3 +29,16 @@ export function groupJobs<T extends Groupable>(jobs: readonly T[]): JobGroup<T>[
   }
   return groups;
 }
+
+/**
+ * Labels for a role's other listings, one per place. A second listing in a
+ * place already named is numbered, so two identical links never sit together.
+ */
+export function otherListingLabels(first: string, others: readonly string[]): string[] {
+  const seen = new Map<string, number>([[first, 1]]);
+  return others.map((place) => {
+    const count = (seen.get(place) ?? 0) + 1;
+    seen.set(place, count);
+    return count === 1 ? place : `${place} (listing ${count})`;
+  });
+}

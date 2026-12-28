@@ -3,7 +3,8 @@ import type { Route } from "next";
 import { CompanyLogo } from "@/components/company-logo";
 import { JobMeta } from "@/components/job-meta";
 import { TagList } from "@/components/tag-list";
-import { formatLocationSummary, formatRelativeTime } from "@/lib/format";
+import { formatDate, formatLocationSummary, formatRelativeTime } from "@/lib/format";
+import { otherListingLabels } from "@/lib/group-jobs";
 import type { JobSummary } from "@/lib/types";
 
 type JobCardProps = {
@@ -18,6 +19,8 @@ type JobCardProps = {
 
 export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag, now }: JobCardProps) {
   const href = `/jobs/${job.slug}` as Route;
+  const place = (location: string) => formatLocationSummary(location).display || "another location";
+  const otherLabels = otherListingLabels(place(job.location), others.map((other) => place(other.location)));
 
   return (
     <article
@@ -36,7 +39,7 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
             <h2 className="mt-0.5 text-base font-semibold tracking-tight text-zinc-900 sm:text-lg dark:text-zinc-50">
               {/* Stretched link: the whole card is clickable; tag links sit above it (z-10). The card ring
                   follows only this link's keyboard focus; inner tags keep their own default focus outline. */}
-              <Link href={href} data-card-link=""
+              <Link href={href} data-card-link="" prefetch={false}
                 className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">
                 {job.title}
               </Link>
@@ -46,7 +49,7 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
             {job.is_featured && (
               <span className="rounded-full bg-accent-700 px-2 py-0.5 font-medium text-white">Featured</span>
             )}
-            <time dateTime={job.published_at} className="font-mono text-zinc-500 dark:text-zinc-400">
+            <time dateTime={job.published_at} title={formatDate(job.published_at)} className="relative z-10 font-mono text-zinc-500 dark:text-zinc-400">
               {formatRelativeTime(job.published_at, now)}
             </time>
           </div>
@@ -80,9 +83,10 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
                 {index > 0 && " · "}
                 <Link
                   href={`/jobs/${other.slug}` as Route}
-                  className="relative z-10 font-medium underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  prefetch={false}
+                  className="relative z-10 inline-block py-1 font-medium underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
-                  {formatLocationSummary(other.location).display || "another location"}
+                  {otherLabels[index]}
                 </Link>
               </span>
             ))}

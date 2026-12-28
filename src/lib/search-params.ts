@@ -32,13 +32,15 @@ export function parseJobSearchParams(params: RawSearchParams): JobSearchFilters 
     tag: tag.success ? tag.data : undefined,
     payListed: first(params.pay) === "listed" || undefined,
     sortByPay: first(params.sort) === "pay" || undefined,
+    postedThisWeek: first(params.posted) === "week" || undefined,
     page: page.success ? page.data : 1,
   };
 }
 
 export function hasActiveFilters(filters: JobSearchFilters): boolean {
   return Boolean(
-    filters.query || filters.category || filters.workplace || filters.tag || filters.payListed || filters.sortByPay,
+    filters.query || filters.category || filters.workplace || filters.tag || filters.payListed || filters.sortByPay ||
+      filters.postedThisWeek,
   );
 }
 
@@ -60,6 +62,7 @@ export function buildJobSearchHref(current: JobSearchFilters, changes: Partial<J
   if (next.tag) params.set("tag", next.tag);
   if (next.payListed) params.set("pay", "listed");
   if (next.sortByPay) params.set("sort", "pay");
+  if (next.postedThisWeek) params.set("posted", "week");
   if (next.page > 1) params.set("page", String(next.page));
 
   const qs = params.toString();

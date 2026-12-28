@@ -2,10 +2,13 @@ import "server-only";
 import { cache } from "react";
 import type { PostgrestError } from "@supabase/supabase-js";
 import type { CompanyRole } from "@/lib/companies";
+import { expandSearchQuery } from "@/lib/search-terms";
 import { siteConfig } from "@/lib/site";
 import { getPublicDbClient } from "@/lib/supabase/server";
 import { isValidSlug } from "@/lib/validation";
 import type { Category, JobDetail, JobSearchFilters, JobSearchResult } from "@/lib/types";
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export class DataAccessError extends Error {
   override readonly name = "DataAccessError";
@@ -48,12 +51,13 @@ export async function searchJobs(filters: JobSearchFilters): Promise<JobSearchRe
   const { data, error } = await getPublicDbClient().rpc("search_jobs", {
     p_limit: pageSize,
     p_offset: offset,
-    ...(filters.query ? { p_query: filters.query } : {}),
+    ...(filters.query ? { p_query: expandSearchQuery(filters.query) } : {}),
     ...(filters.category ? { p_category: filters.category } : {}),
     ...(filters.workplace ? { p_workplace: filters.workplace } : {}),
     ...(filters.tag ? { p_tag: filters.tag } : {}),
     ...(filters.payListed ? { p_has_salary: true } : {}),
     ...(filters.sortByPay ? { p_sort: "salary" } : {}),
+    ...(filters.postedThisWeek ? { p_published_after: new Date(Date.now() - WEEK_MS).toISOString() } : {}),
   });
 
   if (error) throw toDataAccessError("searchJobs", error);

@@ -1,4 +1,5 @@
-import type { JobSummary } from "@/lib/types";
+import { formatLocationSummary, formatSalaryRange } from "@/lib/format";
+import { WORKPLACE_LABELS, type JobSummary } from "@/lib/types";
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
 
@@ -7,12 +8,22 @@ export function escapeXml(value: string): string {
   return value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/[&<>"']/g, (char) => ENTITIES[char]!);
 }
 
+type FeedExtras = Partial<Pick<JobSummary, "workplace_type" | "salary_min" | "salary_max" | "salary_currency">>;
+
+/** "Company · place · workplace · pay", leaving out what a posting does not state. */
+function summary(job: FeedInput["jobs"][number]): string {
+  const workplace = job.workplace_type && job.workplace_type !== "unspecified" ? WORKPLACE_LABELS[job.workplace_type] : null;
+  const pay = formatSalaryRange(job.salary_min ?? null, job.salary_max ?? null, job.salary_currency ?? "USD");
+  const place = formatLocationSummary(job.location).display || job.location;
+  return [job.company, place, workplace, pay].filter(Boolean).join(" · ");
+}
+
 type FeedInput = {
   title: string;
   description: string;
   siteUrl: string;
   feedUrl: string;
-  jobs: ReadonlyArray<Pick<JobSummary, "slug" | "title" | "company" | "location" | "published_at">>;
+  jobs: ReadonlyArray<Pick<JobSummary, "slug" | "title" | "company" | "location" | "published_at"> & FeedExtras>;
 };
 
 /** RSS 2.0, newest first. */
@@ -27,7 +38,7 @@ export function buildRss({ title, description, siteUrl, feedUrl, jobs }: FeedInp
         `<link>${url}</link>`,
         `<guid isPermaLink="true">${url}</guid>`,
         `<pubDate>${new Date(job.published_at).toUTCString()}</pubDate>`,
-        `<description>${escapeXml(`${job.company} · ${job.location}`)}</description>`,
+        `<description>${escapeXml(summary(job))}</description>`,
         "</item>",
       ].join("");
     })

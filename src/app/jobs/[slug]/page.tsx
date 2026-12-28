@@ -9,7 +9,7 @@ import { RelatedJobs } from "@/components/related-jobs";
 import { ShareButton } from "@/components/share-button";
 import { SourceAttribution } from "@/components/source-attribution";
 import { companyAnchor } from "@/lib/companies";
-import { moveCompanyIntroLast } from "@/lib/description";
+import { moveCompanyIntroLast, tidyMarkdown } from "@/lib/description";
 import { SubscribeCard } from "@/components/subscribe-card";
 import { TagList } from "@/components/tag-list";
 import { buildApplyHref, formatDate, formatLocationSummary, formatSalaryRange, splitLocations } from "@/lib/format";
@@ -31,6 +31,9 @@ type JobPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+/** Roughly what a search result shows before cutting a title off. */
+const TITLE_MAX = 65;
+
 export async function generateMetadata({ params }: JobPageProps): Promise<Metadata> {
   const { slug } = await params;
   const job = await getJobBySlug(slug);
@@ -41,7 +44,8 @@ export async function generateMetadata({ params }: JobPageProps): Promise<Metada
   const path = `/jobs/${job.slug}`;
 
   return {
-    title,
+    // Search results cut long titles off; the site name is what can go.
+    title: `${title} · ${siteConfig.name}`.length > TITLE_MAX ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     openGraph: { type: "article", siteName: siteConfig.name, title, description, url: path, publishedTime: job.published_at },
@@ -184,7 +188,7 @@ export default async function JobPage({ params }: JobPageProps) {
           </header>
 
           <div className="py-8">
-            <Markdown>{moveCompanyIntroLast(job.description)}</Markdown>
+            <Markdown>{moveCompanyIntroLast(tidyMarkdown(job.description))}</Markdown>
           </div>
 
           <div className="hidden border-t border-zinc-200 py-8 lg:block dark:border-zinc-800">{applyButton("w-full sm:w-auto", "bottom")}</div>

@@ -198,8 +198,8 @@ CATEGORY_RULES: list[tuple[str, list[re.Pattern[str]]]] = [
     ),
     (
         "evals-observability",
-        _terms(r"evals?", r"evaluations?", r"observability", r"guardrails?", r"red[-\s]team(ing)?", r"safety",
-               r"tracing", r"benchmarks?"),
+        _terms(r"(?:evals?|(?:llm|agent|model)\s+evaluations?|evaluation\s+(?:harness|framework|pipeline|suite)e?s?)",
+               r"observability", r"guardrails?", r"red[-\s]team(ing)?", r"tracing", r"benchmarks?"),
     ),
     (
         "retrieval-memory",
@@ -229,12 +229,19 @@ CATEGORY_RULES: list[tuple[str, list[re.Pattern[str]]]] = [
 
 DEFAULT_CATEGORY = "agent-platform"
 
+# Counted in a title only. In a posting's text these are mostly company
+# description ("AI safety") or hiring boilerplate ("evaluation of applicants").
+TITLE_ONLY_TERMS: dict[str, list[re.Pattern[str]]] = {
+    "evals-observability": _terms(r"safety", r"evaluations?"),
+}
+
 
 def classify_category(title: str, body: str) -> str:
     best_slug = DEFAULT_CATEGORY
     best_score = 0.0
     for slug, patterns in CATEGORY_RULES:
-        score = 3.0 * _distinct_hits(patterns, title) + _distinct_hits(patterns, body)
+        in_title = _distinct_hits(patterns + TITLE_ONLY_TERMS.get(slug, []), title)
+        score = 3.0 * in_title + _distinct_hits(patterns, body)
         if score > best_score:
             best_slug, best_score = slug, score
     return best_slug
@@ -251,7 +258,7 @@ TAG_RULES: list[tuple[str, re.Pattern[str]]] = [
         ("MCP", r"mcp|model\s+context\s+protocol"),
         ("Multi-Agent", r"multi[-\s]?agents?"),
         ("RAG", r"rag|retrieval[-\s]augmented"),
-        ("Evals", r"evals?|evaluation\s+harness"),
+        ("Evals", r"evals?|(llm|agent|model)\s+evaluations?|evaluation\s+(harness|framework|pipeline|suite)e?s?"),
         ("vLLM", r"vllm"),
         ("llama.cpp", r"llama\.cpp"),
         ("Ollama", r"ollama"),
@@ -268,7 +275,8 @@ TAG_RULES: list[tuple[str, re.Pattern[str]]] = [
         ("Go", r"golang|go\s+\(golang\)"),
         ("Rust", r"rust"),
     )
-    for pattern in [re.compile(rf"(?<![a-z0-9]){pattern}(?![a-z0-9])", re.IGNORECASE)]
+    # Grouped, so both boundaries apply to every alternative.
+    for pattern in [re.compile(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", re.IGNORECASE)]
 ]
 
 MAX_TAGS = 12

@@ -55,6 +55,7 @@ const COUNTRIES: Record<string, Country> = {
   kuwait: { code: "KW", name: "Kuwait" },
   "united arab emirates": { code: "AE", name: "United Arab Emirates" },
   uae: { code: "AE", name: "United Arab Emirates" },
+  "costa rica": { code: "CR", name: "Costa Rica" },
   "saudi arabia": { code: "SA", name: "Saudi Arabia" },
   "south africa": { code: "ZA", name: "South Africa" },
   nigeria: { code: "NG", name: "Nigeria" },
@@ -96,6 +97,17 @@ const CITIES: Record<string, Country> = {
   bengaluru: COUNTRIES.india!,
   bangalore: COUNTRIES.india!,
   "tel aviv": COUNTRIES.israel!,
+  ottawa: CA,
+  "washington dc": US,
+  "são paulo": COUNTRIES.brazil!,
+  melbourne: COUNTRIES.australia!,
+  mumbai: COUNTRIES.india!,
+  dubai: COUNTRIES["united arab emirates"]!,
+  // State names that are not also countries.
+  california: US,
+  maryland: US,
+  texas: US,
+  virginia: US,
 };
 
 const clean = (value: string) => value.replace(/\s+/g, " ").trim();

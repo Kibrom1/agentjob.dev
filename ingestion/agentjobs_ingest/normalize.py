@@ -13,6 +13,7 @@ from markdownify import markdownify
 
 from agentjobs_ingest.classify import classify_category, extract_tags
 from agentjobs_ingest.config import SourceConfig
+from agentjobs_ingest.locations import canonical_location
 from agentjobs_ingest.models import JobType, NormalizedJob, RawPosting, Salary, WorkplaceType
 from agentjobs_ingest.salary import salary_from_text
 
@@ -162,7 +163,7 @@ def normalize(posting: RawPosting, source: SourceConfig) -> NormalizedJob | None
     posting_text = html_to_markdown(posting.description_html)
 
     workplace = infer_workplace(posting.workplace_hint, posting.location, posting_text)
-    location = clip(posting.location, LOCATION_MAX) or ("Remote" if workplace == "remote" else "Location not specified")
+    location = clip(canonical_location(posting.location), LOCATION_MAX) or ("Remote" if workplace == "remote" else "Location not specified")
     salary_min, salary_max, currency = normalize_salary(
         posting.salary or salary_from_text(posting_text, posting.location)
     )
