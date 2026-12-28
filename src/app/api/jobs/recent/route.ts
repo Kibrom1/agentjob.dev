@@ -50,6 +50,11 @@ export async function GET(request: Request) {
       company: job.company,
       location: job.location,
       workplaceType: job.workplace_type,
+      jobType: job.job_type,
+      salary:
+        job.salary_min === null && job.salary_max === null
+          ? null
+          : { min: job.salary_min, max: job.salary_max, currency: job.salary_currency },
       categorySlug: job.category_slug,
       tags: job.tags,
       isFeatured: job.is_featured,
