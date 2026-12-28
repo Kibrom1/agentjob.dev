@@ -3,12 +3,13 @@ import Link from "next/link";
 import { groupByCompany } from "@/lib/companies";
 import { formatLocationSummary } from "@/lib/format";
 import { listLiveCompanyRoles } from "@/lib/jobs";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Companies hiring AI agent engineers",
   description: "Every company with an open role on the board, and the roles each one is hiring for.",
-  alternates: { canonical: "/companies" },
-};
+  path: "/companies",
+});
 
 export const dynamic = "force-dynamic";
 
