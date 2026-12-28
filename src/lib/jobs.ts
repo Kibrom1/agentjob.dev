@@ -51,6 +51,8 @@ export async function searchJobs(filters: JobSearchFilters): Promise<JobSearchRe
     ...(filters.category ? { p_category: filters.category } : {}),
     ...(filters.workplace ? { p_workplace: filters.workplace } : {}),
     ...(filters.tag ? { p_tag: filters.tag } : {}),
+    ...(filters.payListed ? { p_has_salary: true } : {}),
+    ...(filters.sortByPay ? { p_sort: "salary" } : {}),
   });
 
   if (error) throw toDataAccessError("searchJobs", error);

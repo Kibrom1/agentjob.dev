@@ -62,6 +62,22 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     })),
   ];
 
+  const payChips: FilterChip[] = [
+    {
+      key: "pay-listed",
+      label: "Pay listed",
+      href: buildJobSearchHref(filters, { payListed: filters.payListed ? undefined : true }),
+      active: Boolean(filters.payListed),
+    },
+    {
+      key: "pay-sort",
+      label: "Highest pay first",
+      title: "US dollar ranges first; other currencies are listed after them",
+      href: buildJobSearchHref(filters, { sortByPay: filters.sortByPay ? undefined : true }),
+      active: Boolean(filters.sortByPay),
+    },
+  ];
+
   const hrefForTag = (tag: string): Route =>
     buildJobSearchHref(filters, { tag: filters.tag === tag ? undefined : tag });
   const hrefForPage = (page: number): Route => buildJobSearchHref(filters, { page });
@@ -85,7 +101,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <div className="mt-8 max-w-2xl">
             <Suspense fallback={<div className="h-12 rounded-xl border border-zinc-500 bg-white dark:border-zinc-500 dark:bg-zinc-900" />}>
               <JobSearchBox
-                preserved={{ category: filters.category, workplace: filters.workplace, tag: filters.tag }}
+                preserved={{
+                  category: filters.category,
+                  workplace: filters.workplace,
+                  tag: filters.tag,
+                  pay: filters.payListed ? "listed" : undefined,
+                  sort: filters.sortByPay ? "pay" : undefined,
+                }}
               />
             </Suspense>
           </div>
@@ -97,6 +119,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <div className="space-y-3">
             <FilterChips label="Filter by category" chips={categoryChips} />
             <FilterChips label="Filter by workplace" chips={workplaceChips} />
+            <FilterChips label="Pay" chips={payChips} />
           </div>
 
           <ResultsSummary
@@ -179,6 +202,7 @@ function ResultsSummary({ total, filters, categoryName, clearHref, clearTagHref 
   if (filters.query) context.push(`matching “${filters.query}”`);
   if (categoryName) context.push(`in ${categoryName}`);
   if (filters.workplace) context.push(`· ${WORKPLACE_LABELS[filters.workplace]}`);
+  if (filters.payListed) context.push("· with pay listed");
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

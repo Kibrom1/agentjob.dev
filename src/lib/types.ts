@@ -38,6 +38,10 @@ export type JobSearchFilters = {
   query?: string;
   category?: string;
   workplace?: WorkplaceType;
+  /** Only listings that state pay. */
+  payListed?: boolean;
+  /** Highest pay first instead of newest. */
+  sortByPay?: boolean;
   tag?: string;
   page: number;
 };
