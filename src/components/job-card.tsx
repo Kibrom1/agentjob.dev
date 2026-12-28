@@ -36,7 +36,7 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
             <h2 className="mt-0.5 text-base font-semibold tracking-tight text-zinc-900 sm:text-lg dark:text-zinc-50">
               {/* Stretched link: the whole card is clickable; tag links sit above it (z-10). The card ring
                   follows only this link's keyboard focus; inner tags keep their own default focus outline. */}
-              <Link href={href} data-card-link=""
+              <Link href={href} data-card-link="" prefetch={false}
                 className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none">
                 {job.title}
               </Link>
@@ -80,6 +80,7 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
                 {index > 0 && " · "}
                 <Link
                   href={`/jobs/${other.slug}` as Route}
+                  prefetch={false}
                   className="relative z-10 font-medium underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
                   {formatLocationSummary(other.location).display || "another location"}
