@@ -201,7 +201,13 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             />
           )}
 
-          <Pagination page={result.page} pageCount={result.pageCount} hrefForPage={hrefForPage} />
+          <Pagination
+            page={result.page}
+            pageCount={result.pageCount}
+            total={result.total}
+            pageSize={siteConfig.pageSize}
+            hrefForPage={hrefForPage}
+          />
         </div>
 
         <aside className="lg:sticky lg:top-20 lg:self-start">
