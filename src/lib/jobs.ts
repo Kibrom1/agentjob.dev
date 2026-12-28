@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { PostgrestError } from "@supabase/supabase-js";
 import type { CompanyRole } from "@/lib/companies";
+import { expandSearchQuery } from "@/lib/search-terms";
 import { siteConfig } from "@/lib/site";
 import { getPublicDbClient } from "@/lib/supabase/server";
 import { isValidSlug } from "@/lib/validation";
@@ -50,7 +51,7 @@ export async function searchJobs(filters: JobSearchFilters): Promise<JobSearchRe
   const { data, error } = await getPublicDbClient().rpc("search_jobs", {
     p_limit: pageSize,
     p_offset: offset,
-    ...(filters.query ? { p_query: filters.query } : {}),
+    ...(filters.query ? { p_query: expandSearchQuery(filters.query) } : {}),
     ...(filters.category ? { p_category: filters.category } : {}),
     ...(filters.workplace ? { p_workplace: filters.workplace } : {}),
     ...(filters.tag ? { p_tag: filters.tag } : {}),
