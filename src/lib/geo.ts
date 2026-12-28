@@ -122,6 +122,12 @@ function tokens(text: string): string[] {
 
 export function resolveCountry(text: string): Country | null {
   const parts = tokens(text);
+  // "Berlin, DE" and "Tel Aviv, IL" name a country, not Delaware or Illinois:
+  // a known city followed by its own country's code wins over the US state.
+  for (const [index, part] of parts.entries()) {
+    const city = CITIES[part.toLowerCase()];
+    if (city && parts[index + 1] === city.code) return city;
+  }
   // Prefer the right-most token: "Kuwait City, Kuwait", "Austin, TX".
   for (const part of [...parts].reverse()) {
     const upper = part.toUpperCase();
@@ -149,7 +155,8 @@ export function resolvePlace(text: string): PlaceParts | null {
   const parts = text.split(",").map(clean).filter(Boolean);
   const locality = parts[0] ?? text;
   const last = parts[parts.length - 1] ?? "";
-  const region = parts.length > 1 && /^[A-Z]{2}$/.test(last) ? last : undefined;
+  // A trailing code that repeats the country ("Berlin, DE") is not a region.
+  const region = parts.length > 1 && /^[A-Z]{2}$/.test(last) && last !== country.code ? last : undefined;
   return { locality, ...(region ? { region } : {}), country };
 }
 

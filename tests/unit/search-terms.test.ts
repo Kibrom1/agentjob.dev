@@ -9,9 +9,25 @@ describe("expandSearchQuery", () => {
     ["SF", 'sf or "san francisco"'],
     ["Front End", 'frontend or "front end"'],
     ["python", "python"],
+    ["fullstack", 'fullstack or "full stack"'],
+    ["Back-End engineer", 'backend engineer or "back end" engineer'],
+    ["multiagent", 'multiagent or "multi agent"'],
+    ["multi-agent k8s", 'multiagent kubernetes or "multi agent" kubernetes'],
+    [
+      "fullstack multi agent",
+      'fullstack multiagent or fullstack "multi agent" or "full stack" multiagent or "full stack" "multi agent"',
+    ],
+    ["python -backend", "python -backend"],
+    ['"backend"', '"backend"'],
+    ["backendless", "backendless"],
     ['"sr sf"', '"sr sf"'],
     ["-k8s", "-k8s"],
   ])("sends %j as %j", (typed, sent) => {
     expect(expandSearchQuery(typed)).toBe(sent);
+  });
+
+  it("leaves a query alone rather than let the database cut it off", () => {
+    const long = `backend ${"x".repeat(150)}`;
+    expect(expandSearchQuery(long)).toBe(long);
   });
 });
