@@ -107,7 +107,7 @@ REAL = "Build agentic workflows: agents with tool use, MCP servers, LLM routing 
         ("Senior Engineer, Bioinformatics", False, False),
         ("Research Scientist, Discovery Engineering", False, False),
         ("ML Data Scientist, Consumer Forecasting", False, False),
-        ("Partner Applied AI Engineer, Oracle ISV", False, False),
+        ("Partner Applied AI Engineer, Oracle ISV", False, True),
         ("Software Engineer, Agents", True, True),
         ("Applied AI Engineer", False, True),
         ("Senior Backend Engineer", False, True),
@@ -133,8 +133,62 @@ def test_domain_deny_uses_word_boundaries():
     assert assess_relevance("Backend Engineer, Adapters", REAL).relevant
 
 
-def test_partner_titles_are_excluded():
-    assert not assess_relevance("Partner Engineer, Agents", REAL).relevant
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Partner Engineer, Agents",
+        "Applied AI Architects, Partner",
+        "Sales Engineer, AI Platform",
+        "Pre-Sales Solutions Architect",
+        "Developer Education Lead",
+        "Engineering Manager, Platform",
+    ],
+)
+def test_management_and_customer_facing_roles_belong_when_about_agents(title):
+    assert assess_relevance(title, REAL).relevant
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Partner Engineer, Data Platform",
+        "Sales Engineer, AI Platform",
+        "AI Solutions Architect",
+        "Developer Education Lead",
+        "Engineering Manager, Platform",
+    ],
+)
+def test_the_same_roles_stay_off_on_company_boilerplate(title):
+    assert not assess_relevance(title, BOILER).relevant
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Account Executive, AI Engineering",
+        "Enterprise Sales Lead, Engineering Accounts",
+        "Head of Partnerships, Developer Platform",
+        "Senior Support Engineer",
+        "Customer Success Engineer",
+        "Partner Marketing Manager, Developer Tools",
+    ],
+)
+def test_ordinary_sales_and_support_roles_stay_off(title):
+    assert assess_relevance(title, REAL).reason == "excluded title"
+
+
+def test_repeated_agent_mentions_qualify_a_posting_without_framework_names():
+    line = "Lead the team whose agents act for customers. "
+    assert assess_relevance("Engineering Manager, Oversight", "An agentic product. " + line * 7).reason == "repeated agent mentions"
+    assert not assess_relevance("Engineering Manager, Oversight", "An agentic product. " + line * 6).relevant
+    # One term however often is not enough: "agents" can also be people.
+    assert not assess_relevance("Engineering Manager, Call Centre", line * 20).relevant
+
+
+def test_general_ai_architects_stay_off_without_enough_agent_evidence():
+    body = "Guide customers adopting agentic products and LLM models. Knows agentic applications."
+    assert not assess_relevance("Applied AI Architect", body).relevant
+    assert assess_relevance("Applied AI Architect", REAL).relevant
 
 
 @pytest.mark.parametrize(
@@ -143,3 +197,24 @@ def test_partner_titles_are_excluded():
 )
 def test_regression_core_title_terms_still_pass_with_empty_body(title):
     assert assess_relevance(title, "").relevant
+
+
+SERVING = "Serve large language models on GPUs with vLLM, improving throughput."
+
+
+def test_inference_infrastructure_role_qualifies_without_agent_terms():
+    assert assess_relevance("Staff Software Engineer, Model Serving", SERVING).reason == "inference infrastructure role"
+    assert assess_relevance("Member of Technical Staff, Model Efficiency", SERVING).relevant
+
+
+@pytest.mark.parametrize(
+    ("title", "body"),
+    [
+        ("Software Engineer, Inference", "We build large language models. You will own billing."),
+        ("Software Engineer, Inference", "Run causal inference on GPUs for throughput forecasts."),
+        ("Software Engineer, Payments", SERVING),
+        ("Inference Sales Engineer", SERVING),
+    ],
+)
+def test_inference_infrastructure_needs_title_model_and_serving_stack(title, body):
+    assert not assess_relevance(title, body).relevant

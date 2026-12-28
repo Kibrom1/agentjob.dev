@@ -1,0 +1,1 @@
+"Make the job relevance filter in `ingestion/agentjobs_ingest/classify.py` learn from admin rejections, with every rule change scored against an eval set before the user merges it."

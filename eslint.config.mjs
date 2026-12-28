@@ -12,5 +12,14 @@ export default defineConfig([
       "no-warning-comments": ["error", { terms: ["todo", "fixme", "xxx", "hack"], location: "anywhere" }],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "node_modules/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "node_modules/**",
+    "next-env.d.ts",
+    // AI-DLC's vendored tooling and records, plus Claude Code worktrees: not app code.
+    ".claude/**",
+    "aidlc/**",
+  ]),
 ]);

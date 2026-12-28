@@ -5,22 +5,25 @@ import { redirect } from "next/navigation";
 import type { Route } from "next";
 import { z } from "zod";
 import { AdminAuthError, assertAdmin } from "@/lib/admin/guard";
-import { ADMIN_ACTIONS } from "@/lib/admin/jobs";
+import { ADMIN_ACTIONS, REJECTION_REASONS } from "@/lib/admin/jobs";
 import { EnvConfigError } from "@/lib/env";
 import { parsePosting, postingInputFromFormData, toJobPayload, type FieldErrors } from "@/lib/posting/schema";
 import { getAdminDbClient } from "@/lib/supabase/admin";
 
 const CURATED_CONTACT_SENTINEL = "admin@agentjobs.invalid";
 
-const updateSchema = z.object({
-  jobId: z.uuid(),
-  action: z.enum(ADMIN_ACTIONS),
-  days: z.coerce.number().int().min(1).max(365).default(30),
-  returnTo: z
-    .string()
-    .regex(/^\/admin(\?[^#\s]*)?$/)
-    .catch("/admin"),
-});
+const updateSchema = z
+  .object({
+    jobId: z.uuid(),
+    action: z.enum(ADMIN_ACTIONS),
+    reason: z.enum(REJECTION_REASONS).optional(),
+    days: z.coerce.number().int().min(1).max(365).default(30),
+    returnTo: z
+      .string()
+      .regex(/^\/admin(\?[^#\s]*)?$/)
+      .catch("/admin"),
+  })
+  .refine(({ action, reason }) => action !== "reject" || reason !== undefined, { path: ["reason"] });
 
 export type AdminActionState = { status: "idle" } | { status: "ok"; message: string } | { status: "error"; message: string };
 
@@ -31,6 +34,7 @@ export async function updateJobAction(formData: FormData): Promise<void> {
   const parsed = updateSchema.safeParse({
     jobId: formData.get("jobId"),
     action: formData.get("action"),
+    reason: formData.get("reason") ?? undefined,
     days: formData.get("days") ?? undefined,
     returnTo: formData.get("returnTo") ?? undefined,
   });
@@ -42,6 +46,7 @@ export async function updateJobAction(formData: FormData): Promise<void> {
     p_job_id: parsed.data.jobId,
     p_action: parsed.data.action,
     p_days: parsed.data.days,
+    p_reason: parsed.data.reason,
   });
   if (error) {
     console.error("[admin] update failed", { ...parsed.data, code: error.code, message: error.message });

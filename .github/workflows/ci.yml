@@ -93,7 +93,9 @@ jobs:
 
   e2e:
     name: End-to-end (Playwright)
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56 cannot install Chromium on Ubuntu 26.04, which
+    # ubuntu-latest now is. Unpin when Playwright is upgraded.
+    runs-on: ubuntu-24.04
     needs: [app, database]
     services:
       postgres:

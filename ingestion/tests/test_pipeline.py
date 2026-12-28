@@ -5,6 +5,7 @@ import pytest
 import respx
 
 from agentjobs_ingest import cli
+from agentjobs_ingest.classify import assess_relevance
 from agentjobs_ingest.config import SourceConfig
 from agentjobs_ingest.http import FetchError, NotFoundError
 from agentjobs_ingest.models import FetchResult, SourceReport
@@ -68,6 +69,40 @@ def test_pipeline_filters_normalises_and_upserts(load_fixture, source):
     assert db.logged == [report]
     assert report.started_at is not None and report.finished_at is not None
     assert report.finished_at >= report.started_at
+
+
+def test_classifier_input_can_be_rebuilt_from_the_stored_row(source, monkeypatch):
+    """Including for postings longer than the stored title and description."""
+    from agentjobs_ingest import pipeline
+    from agentjobs_ingest.models import RawPosting
+    from agentjobs_ingest.normalize import DESCRIPTION_MAX, TITLE_MAX, classifier_input
+
+    seen = []
+
+    def recording(title, body):
+        seen.append((title, body))
+        return assess_relevance(title, body)
+
+    monkeypatch.setattr(pipeline, "assess_relevance", recording)
+    paragraph = "<p>Build LLM agents with LangGraph, MCP and evals for enterprise customers.</p>"
+    postings = [
+        RawPosting(
+            external_id=str(index),
+            title="Senior  Agent Engineer " * repeat_title,
+            location="Remote",
+            description_html=paragraph * repeat_text,
+            apply_url=f"https://jobs.example/{index}",
+            department=department,
+        )
+        for index, (repeat_title, repeat_text, department) in enumerate([(1, 1, "Research"), (1, 1, None), (20, 2000, "Research")])
+    ]
+    jobs = pipeline.select_jobs(FetchResult(postings, complete=True), source, SourceReport(source_name=source.source_name))
+
+    assert [classifier_input(job.title, job.source_department, job.description) for job in jobs] == seen
+    assert len(jobs) == 3
+    # The long posting really was cut, so the equality above covers that case.
+    assert jobs[2].title.endswith("…") and len(jobs[2].title) <= TITLE_MAX
+    assert jobs[2].description.endswith("…") and len(jobs[2].description) <= DESCRIPTION_MAX
 
 
 def test_clean_complete_feed_closes_missing(source):
