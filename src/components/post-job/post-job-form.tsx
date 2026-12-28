@@ -18,7 +18,7 @@ import {
   type FieldErrors,
   type PostingField,
 } from "@/lib/posting/schema";
-import { JOB_TYPE_LABELS, WORKPLACE_LABELS, type Category } from "@/lib/types";
+import { JOB_TYPE_LABELS, POSTABLE_WORKPLACES, WORKPLACE_LABELS, type Category } from "@/lib/types";
 
 export const DRAFT_STORAGE_KEY = "agentjobs:post-job-draft";
 
@@ -299,7 +299,7 @@ export function PostJobForm({ categories, restoreDraft }: PostJobFormProps) {
           </Field>
           <Field id={id("workplace_type")} label="Workplace" error={errors.workplace_type}>
             <select id={id("workplace_type")} name="workplace_type" value={values.workplace_type} onChange={update} className={inputClass(Boolean(errors.workplace_type))}>
-              {Constants.public.Enums.workplace_type.map((type) => (
+              {POSTABLE_WORKPLACES.map((type) => (
                 <option key={type} value={type}>
                   {WORKPLACE_LABELS[type]}
                 </option>

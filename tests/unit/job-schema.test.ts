@@ -170,3 +170,11 @@ describe("pageMetadata", () => {
     expect(m.alternates?.canonical).toBe("/post-a-job");
   });
 });
+
+describe("a listing that states no workplace", () => {
+  it("leaves the workplace out of the description and claims no remote work", () => {
+    const unstated = job({ workplace_type: "unspecified", location: "Berlin, Germany" });
+    expect(buildJobMetaDescription(unstated)).not.toMatch(/not stated|on-site/i);
+    expect(buildJobPostingJsonLd(unstated, { now: NOW })).not.toHaveProperty("jobLocationType");
+  });
+});

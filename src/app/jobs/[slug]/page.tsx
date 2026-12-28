@@ -143,7 +143,7 @@ export default async function JobPage({ params }: JobPageProps) {
               >
                 {[
                   { key: "location", label: locationSummary.display || job.location, title: locationSummary.extra > 0 ? locationSummary.full : undefined },
-                  { key: "workplace", label: WORKPLACE_LABELS[job.workplace_type] },
+                  ...(job.workplace_type === "unspecified" ? [] : [{ key: "workplace", label: WORKPLACE_LABELS[job.workplace_type] }]),
                   { key: "type", label: JOB_TYPE_LABELS[job.job_type] },
                   ...(salary ? [{ key: "salary", label: salary, emphasis: true }] : []),
                 ].map((item) => (

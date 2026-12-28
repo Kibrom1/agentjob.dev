@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { POSTABLE_WORKPLACES } from "@/lib/types";
 import { Constants } from "@/lib/database.types";
 import { SLUG_PATTERN, TAG_PATTERN, emailSchema } from "@/lib/validation";
 
@@ -134,7 +135,7 @@ export const postingFields = z.object({
     .string({ error: "Choose a category" })
     .regex(SLUG_PATTERN, "Choose a category"),
   job_type: z.enum(Constants.public.Enums.job_type, { error: "Choose an employment type" }),
-  workplace_type: z.enum(Constants.public.Enums.workplace_type, { error: "Choose remote, hybrid or on-site" }),
+  workplace_type: z.enum(POSTABLE_WORKPLACES, { error: "Choose remote, hybrid or on-site" }),
   location: trimmed(1, 120, "Location"),
   tags: tagsField,
   description: trimmed(DESCRIPTION_MIN, DESCRIPTION_MAX, "Description"),

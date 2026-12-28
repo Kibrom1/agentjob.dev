@@ -66,4 +66,8 @@ export const WORKPLACE_LABELS: Record<WorkplaceType, string> = {
   remote: "Remote",
   hybrid: "Hybrid",
   onsite: "On-site",
+  unspecified: "Not stated",
 };
+
+/** What a person posting a job can choose. "Not stated" is only for imported listings. */
+export const POSTABLE_WORKPLACES = ["remote", "hybrid", "onsite"] as const satisfies readonly WorkplaceType[];

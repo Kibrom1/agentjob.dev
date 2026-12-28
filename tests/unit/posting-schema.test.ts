@@ -61,6 +61,7 @@ describe("parsePosting", () => {
     ["category_slug", "Bad Slug"],
     ["job_type", "gig"],
     ["workplace_type", "moon"],
+    ["workplace_type", "unspecified"],
     ["description", "too short"],
     ["salary_min", "12.5k"],
     ["salary_max", "99999999999"],

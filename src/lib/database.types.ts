@@ -596,7 +596,7 @@ export type Database = {
       job_source: "employer" | "ingested" | "admin";
       job_status: "draft" | "pending_payment" | "payment_expired" | "active" | "expired" | "rejected";
       job_type: "full_time" | "part_time" | "contract" | "internship";
-      workplace_type: "remote" | "hybrid" | "onsite";
+      workplace_type: "remote" | "hybrid" | "onsite" | "unspecified";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -618,7 +618,7 @@ export const Constants = {
       job_source: ["employer", "ingested", "admin"],
       job_status: ["draft", "pending_payment", "payment_expired", "active", "expired", "rejected"],
       job_type: ["full_time", "part_time", "contract", "internship"],
-      workplace_type: ["remote", "hybrid", "onsite"],
+      workplace_type: ["remote", "hybrid", "onsite", "unspecified"],
     },
   },
 } as const;

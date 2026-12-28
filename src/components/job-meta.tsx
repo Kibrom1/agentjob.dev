@@ -16,7 +16,7 @@ type JobMetaProps = {
  * workplace label is dropped when the location already says it (e.g. "Remote").
  */
 export function JobMeta({ location, workplaceType, jobType, salaryMin, salaryMax, salaryCurrency }: JobMetaProps) {
-  const workplace = WORKPLACE_LABELS[workplaceType];
+  const workplace = workplaceType === "unspecified" ? "Workplace not stated" : WORKPLACE_LABELS[workplaceType];
   const salary = formatSalaryRange(salaryMin, salaryMax, salaryCurrency);
   const summary = formatLocationSummary(location);
   const locationMentionsWorkplace = summary.full.toLowerCase().includes(workplace.toLowerCase());
