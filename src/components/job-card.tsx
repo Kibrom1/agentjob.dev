@@ -3,18 +3,20 @@ import type { Route } from "next";
 import { CompanyLogo } from "@/components/company-logo";
 import { JobMeta } from "@/components/job-meta";
 import { TagList } from "@/components/tag-list";
-import { formatRelativeTime } from "@/lib/format";
+import { formatLocationSummary, formatRelativeTime } from "@/lib/format";
 import type { JobSummary } from "@/lib/types";
 
 type JobCardProps = {
   job: JobSummary;
+  /** The same role listed again elsewhere; each links to its own page. */
+  others?: JobSummary[];
   categoryName?: string;
   activeTag?: string;
   hrefForTag: (tag: string) => Route;
   now: number;
 };
 
-export function JobCard({ job, categoryName, activeTag, hrefForTag, now }: JobCardProps) {
+export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag, now }: JobCardProps) {
   const href = `/jobs/${job.slug}` as Route;
 
   return (
@@ -69,6 +71,23 @@ export function JobCard({ job, categoryName, activeTag, hrefForTag, now }: JobCa
           )}
           <TagList tags={job.tags} max={5} activeTag={activeTag} hrefForTag={hrefForTag} />
         </div>
+
+        {others.length > 0 && (
+          <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+            Also in{" "}
+            {others.map((other, index) => (
+              <span key={other.id}>
+                {index > 0 && " · "}
+                <Link
+                  href={`/jobs/${other.slug}` as Route}
+                  className="relative z-10 font-medium underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+                >
+                  {formatLocationSummary(other.location).display || "another location"}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
 
       <span

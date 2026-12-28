@@ -9,6 +9,7 @@ import { buildWebSiteJsonLd } from "@/lib/job-schema";
 import { JobSearchBox } from "@/components/job-search-box";
 import { Pagination } from "@/components/pagination";
 import { SubscribeCard } from "@/components/subscribe-card";
+import { groupJobs } from "@/lib/group-jobs";
 import { listCategories, searchJobs } from "@/lib/jobs";
 import { buildJobSearchHref, hasActiveFilters, parseJobSearchParams, type RawSearchParams } from "@/lib/search-params";
 import { Constants } from "@/lib/database.types";
@@ -64,6 +65,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const hrefForTag = (tag: string): Route =>
     buildJobSearchHref(filters, { tag: filters.tag === tag ? undefined : tag });
   const hrefForPage = (page: number): Route => buildJobSearchHref(filters, { page });
+  const groups = groupJobs(result.jobs);
 
   return (
     <>
@@ -107,11 +109,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
           {result.jobs.length > 0 ? (
             <ol className="space-y-3">
-              {result.jobs.flatMap((job, index) => {
+              {groups.flatMap(({ job, others }, index) => {
                 const item = (
                   <li key={job.id}>
                     <JobCard
                       job={job}
+                      others={others}
                       categoryName={categoryNames.get(job.category_slug)}
                       activeTag={filters.tag}
                       hrefForTag={hrefForTag}
@@ -120,7 +123,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                   </li>
                 );
                 // Inline digest prompt after the 10th card, only when more than 10 results are listed.
-                if (index === INLINE_DIGEST_AFTER - 1 && result.jobs.length > INLINE_DIGEST_AFTER) {
+                if (index === INLINE_DIGEST_AFTER - 1 && groups.length > INLINE_DIGEST_AFTER) {
                   return [
                     item,
                     <li key="inline-digest" className="lg:hidden">

@@ -1,0 +1,46 @@
+import pytest
+
+from agentjobs_ingest.models import Salary
+from agentjobs_ingest.normalize import infer_workplace
+from agentjobs_ingest.salary import salary_from_text
+
+
+@pytest.mark.parametrize(
+    ("text", "location", "expected"),
+    [
+        ("Annual Salary: £165,000—£190,000 GBP", "London, UK", Salary(165_000, 190_000, "GBP")),
+        ("Local Pay Range $182,000—$250,208 USD", "United States", Salary(182_000, 250_208, "USD")),
+        ("The base pay range for this role is $196,000 – $294,000.", "Hybrid - San Francisco", Salary(196_000, 294_000, "USD")),
+        ("The base salary range is USD $200K to $240K.", "Remote", Salary(200_000, 240_000, "USD")),
+        # One range per pay zone: the widest spread.
+        ("Zone 1 Pay Range $182,000—$250,000 USD Zone 2 Pay Range $160,000—$220,000 USD", "US", Salary(160_000, 250_000, "USD")),
+        # Two currencies cannot be combined.
+        ("Salary: $200,000 - $250,000 USD. Salary in Canada: $210,000 - $260,000 CAD", "US", Salary(200_000, 250_000, "USD")),
+    ],
+)
+def test_reads_a_stated_pay_range(text, location, expected):
+    assert salary_from_text(text, location) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "location"),
+    [
+        ("We've raised $460M to date.", "San Francisco, CA"),
+        ("A weekly lunch stipend of $75/£75.", "London"),
+        ("Our customers spend $100,000 - $500,000 a year.", "San Francisco, CA"),
+        ("On Target Earnings (OTE) pay range $200,000 - $300,000 USD", "US"),
+        ("Salary range $40 - $60 per hour", "US"),
+        # A bare dollar sign outside the US could be any dollar.
+        ("Salary range: $150,000 - $200,000", "Toronto"),
+        ("Salary range: $300,000 - $200,000 USD", "US"),
+    ],
+)
+def test_prefers_no_salary_to_a_wrong_one(text, location):
+    assert salary_from_text(text, location) is None
+
+
+def test_a_hybrid_policy_counts_only_when_the_board_says_nothing():
+    policy = "**Location-based hybrid policy:** we expect staff in an office 25% of the time."
+    assert infer_workplace("London, UK", "London, UK", policy) == "hybrid"
+    assert infer_workplace("Remote", "Remote", policy) == "remote"
+    assert infer_workplace("London, UK", "London, UK", "Great team.") == "onsite"

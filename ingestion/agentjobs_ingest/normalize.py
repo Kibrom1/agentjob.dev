@@ -14,6 +14,7 @@ from markdownify import markdownify
 from agentjobs_ingest.classify import classify_category, extract_tags
 from agentjobs_ingest.config import SourceConfig
 from agentjobs_ingest.models import JobType, NormalizedJob, RawPosting, Salary, WorkplaceType
+from agentjobs_ingest.salary import salary_from_text
 
 DESCRIPTION_MIN = 50
 DESCRIPTION_MAX = 50_000
@@ -67,7 +68,11 @@ def classifier_input(title: str, department: str | None, description: str) -> tu
     return clip(title, TITLE_MAX), f"{department or ''}\n{truncate_markdown(description)}"
 
 
-def infer_workplace(hint: str | None, location: str) -> WorkplaceType:
+# A company-wide statement in the posting. Only used when the board itself says nothing.
+_HYBRID_POLICY = re.compile(r"location[-\s]based\s+hybrid\s+policy", re.IGNORECASE)
+
+
+def infer_workplace(hint: str | None, location: str, description: str = "") -> WorkplaceType:
     for text in (hint or "", location):
         lowered = text.lower()
         if "hybrid" in lowered:
@@ -76,7 +81,7 @@ def infer_workplace(hint: str | None, location: str) -> WorkplaceType:
             return "remote"
         if lowered.replace("-", "").replace(" ", "") in ("onsite", "inoffice", "office"):
             return "onsite"
-    return "onsite"
+    return "hybrid" if _HYBRID_POLICY.search(description) else "onsite"
 
 
 _EMPLOYMENT_MAP: dict[str, JobType] = {
@@ -142,10 +147,14 @@ def normalize(posting: RawPosting, source: SourceConfig) -> NormalizedJob | None
     description = truncate_markdown(html_to_markdown(posting.description_html))
     if len(description) < DESCRIPTION_MIN:
         return None
+    # Pay and workplace statements often sit at the end, past the stored length.
+    posting_text = html_to_markdown(posting.description_html)
 
-    workplace = infer_workplace(posting.workplace_hint, posting.location)
+    workplace = infer_workplace(posting.workplace_hint, posting.location, posting_text)
     location = clip(posting.location, LOCATION_MAX) or ("Remote" if workplace == "remote" else "Location not specified")
-    salary_min, salary_max, currency = normalize_salary(posting.salary)
+    salary_min, salary_max, currency = normalize_salary(
+        posting.salary or salary_from_text(posting_text, posting.location)
+    )
 
     published: datetime | None = posting.published_at
     if published is not None and published > datetime.now(timezone.utc):
