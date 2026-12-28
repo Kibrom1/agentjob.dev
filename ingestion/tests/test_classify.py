@@ -263,3 +263,13 @@ def test_the_exclusions_leave_agent_titles_and_product_fullstack_roles(title):
 )
 def test_evals_tag_needs_more_than_the_word_evaluate(text, tagged):
     assert ("Evals" in extract_tags("Engineer", text)) is tagged
+
+
+def test_safety_and_evaluation_in_the_text_do_not_make_an_evals_role():
+    body = "We care about AI safety. Every application gets a fair evaluation. You will build agents and workflows."
+    assert classify_category("Software Engineer", body) == "agent-orchestration"
+
+
+@pytest.mark.parametrize("title", ["Research Engineer, Safety", "Engineer, Model Evaluations", "Evals Engineer"])
+def test_the_same_words_in_a_title_still_do(title):
+    assert classify_category(title, "You will build agents.") == "evals-observability"

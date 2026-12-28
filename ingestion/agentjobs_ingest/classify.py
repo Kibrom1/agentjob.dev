@@ -198,8 +198,8 @@ CATEGORY_RULES: list[tuple[str, list[re.Pattern[str]]]] = [
     ),
     (
         "evals-observability",
-        _terms(r"evals?", r"evaluations?", r"observability", r"guardrails?", r"red[-\s]team(ing)?", r"safety",
-               r"tracing", r"benchmarks?"),
+        _terms(r"(?:evals?|(?:llm|agent|model)\s+evaluations?|evaluation\s+(?:harness|framework|pipeline|suite)e?s?)",
+               r"observability", r"guardrails?", r"red[-\s]team(ing)?", r"tracing", r"benchmarks?"),
     ),
     (
         "retrieval-memory",
@@ -229,12 +229,19 @@ CATEGORY_RULES: list[tuple[str, list[re.Pattern[str]]]] = [
 
 DEFAULT_CATEGORY = "agent-platform"
 
+# Counted in a title only. In a posting's text these are mostly company
+# description ("AI safety") or hiring boilerplate ("evaluation of applicants").
+TITLE_ONLY_TERMS: dict[str, list[re.Pattern[str]]] = {
+    "evals-observability": _terms(r"safety", r"evaluations?"),
+}
+
 
 def classify_category(title: str, body: str) -> str:
     best_slug = DEFAULT_CATEGORY
     best_score = 0.0
     for slug, patterns in CATEGORY_RULES:
-        score = 3.0 * _distinct_hits(patterns, title) + _distinct_hits(patterns, body)
+        in_title = _distinct_hits(patterns + TITLE_ONLY_TERMS.get(slug, []), title)
+        score = 3.0 * in_title + _distinct_hits(patterns, body)
         if score > best_score:
             best_slug, best_score = slug, score
     return best_slug
