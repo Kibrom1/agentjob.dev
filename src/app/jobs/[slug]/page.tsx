@@ -8,6 +8,7 @@ import { Markdown } from "@/components/markdown";
 import { RelatedJobs } from "@/components/related-jobs";
 import { ShareButton } from "@/components/share-button";
 import { SourceAttribution } from "@/components/source-attribution";
+import { companyAnchor } from "@/lib/companies";
 import { moveCompanyIntroLast } from "@/lib/description";
 import { SubscribeCard } from "@/components/subscribe-card";
 import { TagList } from "@/components/tag-list";
@@ -138,6 +139,14 @@ export default async function JobPage({ params }: JobPageProps) {
                 ) : (
                   job.company
                 )}
+                {" · "}
+                <Link
+                  href={`/companies#${companyAnchor(job.company)}` as Route}
+                  prefetch={false}
+                  className="font-normal underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+                >
+                  All roles at this company
+                </Link>
               </p>
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{job.title}</h1>
               <ul
