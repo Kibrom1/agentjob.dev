@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupJobs } from "@/lib/group-jobs";
+import { groupJobs, otherListingLabels } from "@/lib/group-jobs";
 import type { JobSummary } from "@/lib/types";
 
 function job(id: string, title: string, over: Partial<JobSummary> = {}): JobSummary {
@@ -20,5 +20,11 @@ describe("groupJobs", () => {
   it("never folds a featured listing, in either direction", () => {
     const featured = job("f", "Engineer", { is_featured: true });
     expect(ids([job("a", "Engineer"), featured, job("b", "Engineer")])).toEqual([["a", "b"], ["f"]]);
+  });
+});
+
+describe("otherListingLabels", () => {
+  it("numbers a place that is already named", () => {
+    expect(otherListingLabels("Paris", ["London", "Paris", "London"])).toEqual(["London", "Paris (listing 2)", "London (listing 2)"]);
   });
 });

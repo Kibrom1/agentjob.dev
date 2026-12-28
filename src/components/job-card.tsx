@@ -3,7 +3,8 @@ import type { Route } from "next";
 import { CompanyLogo } from "@/components/company-logo";
 import { JobMeta } from "@/components/job-meta";
 import { TagList } from "@/components/tag-list";
-import { formatLocationSummary, formatRelativeTime } from "@/lib/format";
+import { formatDate, formatLocationSummary, formatRelativeTime } from "@/lib/format";
+import { otherListingLabels } from "@/lib/group-jobs";
 import type { JobSummary } from "@/lib/types";
 
 type JobCardProps = {
@@ -18,6 +19,8 @@ type JobCardProps = {
 
 export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag, now }: JobCardProps) {
   const href = `/jobs/${job.slug}` as Route;
+  const place = (location: string) => formatLocationSummary(location).display || "another location";
+  const otherLabels = otherListingLabels(place(job.location), others.map((other) => place(other.location)));
 
   return (
     <article
@@ -83,7 +86,7 @@ export function JobCard({ job, others = [], categoryName, activeTag, hrefForTag,
                   prefetch={false}
                   className="relative z-10 font-medium underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
                 >
-                  {formatLocationSummary(other.location).display || "another location"}
+                  {otherLabels[index]}
                 </Link>
               </span>
             ))}
