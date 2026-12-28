@@ -60,7 +60,7 @@ def test_truncate_is_noop_when_short():
         (None, "Remote - US", "remote"),
         (None, "San Francisco, CA | Hybrid", "hybrid"),
         ("OnSite", "NYC", "onsite"),
-        (None, "Paris", "onsite"),
+        (None, "Paris", "unspecified"),
         ("", "Anywhere", "remote"),
     ],
 )
@@ -100,7 +100,7 @@ def test_normalize_produces_database_ready_row(source):
     assert job is not None
     assert job.company == "Acme AI"
     assert job.company_logo_url == "https://acme.example/logo.png"
-    assert job.workplace_type == "onsite"
+    assert job.workplace_type == "unspecified"
     assert job.job_type == "full_time"
     assert job.category_slug in {"agent-orchestration", "tool-use-backends"}
     assert all(DB_TAG.match(tag) for tag in job.tags)

@@ -55,6 +55,19 @@ export function JobSearchBox({ preserved }: JobSearchBoxProps) {
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
+  // "/" jumps to search, unless the keystroke belongs to something being typed in.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   function navigate(rawValue: string) {
     const query = rawValue.trim().slice(0, SEARCH_QUERY_MAX_LENGTH);
     // Read the live URL rather than a render-time snapshot: filters may have
@@ -116,6 +129,7 @@ export function JobSearchBox({ preserved }: JobSearchBoxProps) {
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
+        aria-keyshortcuts="/"
         onChange={(event) => {
           const value = event.currentTarget.value;
           clearTimeout(timerRef.current);

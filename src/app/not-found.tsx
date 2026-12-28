@@ -14,6 +14,21 @@ export default function NotFound() {
       <p className="mt-3 text-zinc-600 dark:text-zinc-400">
         The listing may have been filled or expired, or the link is mistyped.
       </p>
+      <form role="search" action="/" method="get" className="mt-8 flex gap-2">
+        <label htmlFor="not-found-search" className="sr-only">
+          Search jobs
+        </label>
+        <input
+          id="not-found-search"
+          name="q"
+          type="search"
+          placeholder="Search roles or companies"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-zinc-500 bg-white px-3 text-sm dark:bg-zinc-900"
+        />
+        <button type="submit" className="h-10 rounded-lg border border-zinc-300 px-4 text-sm font-medium dark:border-zinc-700">
+          Search
+        </button>
+      </form>
       <Link
         href="/"
         className="mt-8 inline-flex h-10 items-center rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"

@@ -32,6 +32,16 @@ export function SiteFooter() {
                 </a>
               </li>
               <li>
+                <Link href="/companies" className={linkClass}>
+                  Companies
+                </Link>
+              </li>
+              <li>
+                <a href="/feed.xml" className={linkClass}>
+                  RSS
+                </a>
+              </li>
+              <li>
                 <Link href="/post-a-job" className={linkClass}>
                   Post a job
                 </Link>

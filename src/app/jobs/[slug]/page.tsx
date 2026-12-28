@@ -5,14 +5,18 @@ import { ApplyLink } from "@/components/apply-link";
 import { CompanyLogo } from "@/components/company-logo";
 import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
+import { RelatedJobs } from "@/components/related-jobs";
+import { ShareButton } from "@/components/share-button";
 import { SourceAttribution } from "@/components/source-attribution";
+import { companyAnchor } from "@/lib/companies";
+import { moveCompanyIntroLast } from "@/lib/description";
 import { SubscribeCard } from "@/components/subscribe-card";
 import { TagList } from "@/components/tag-list";
 import { buildApplyHref, formatDate, formatLocationSummary, formatSalaryRange, splitLocations } from "@/lib/format";
 import { buildBreadcrumbJsonLd, buildJobMetaDescription, buildJobPostingJsonLd } from "@/lib/job-schema";
 import { getJobBySlug } from "@/lib/jobs";
 import { buildJobSearchHref } from "@/lib/search-params";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { JOB_TYPE_LABELS, WORKPLACE_LABELS } from "@/lib/types";
 
 // Rendered on first request, then served from cache and refreshed at most
@@ -135,6 +139,14 @@ export default async function JobPage({ params }: JobPageProps) {
                 ) : (
                   job.company
                 )}
+                {" · "}
+                <Link
+                  href={`/companies#${companyAnchor(job.company)}` as Route}
+                  prefetch={false}
+                  className="font-normal underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+                >
+                  All roles at this company
+                </Link>
               </p>
               <h1 className="mt-1 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{job.title}</h1>
               <ul
@@ -143,7 +155,7 @@ export default async function JobPage({ params }: JobPageProps) {
               >
                 {[
                   { key: "location", label: locationSummary.display || job.location, title: locationSummary.extra > 0 ? locationSummary.full : undefined },
-                  { key: "workplace", label: WORKPLACE_LABELS[job.workplace_type] },
+                  ...(job.workplace_type === "unspecified" ? [] : [{ key: "workplace", label: WORKPLACE_LABELS[job.workplace_type] }]),
                   { key: "type", label: JOB_TYPE_LABELS[job.job_type] },
                   ...(salary ? [{ key: "salary", label: salary, emphasis: true }] : []),
                 ].map((item) => (
@@ -163,16 +175,21 @@ export default async function JobPage({ params }: JobPageProps) {
                 </span>
               )}
               <TagList tags={job.tags} hrefForTag={hrefForTag} className="mt-4" />
+              <div className="mt-4">
+                <ShareButton url={absoluteUrl(`/jobs/${job.slug}`)} title={`${job.title} at ${job.company}`} />
+              </div>
               {/* Mobile Apply lives in the sticky bar below; only the no-link notice shows here. */}
               {!applyHref && applyButton("mt-6 lg:hidden", "top")}
             </div>
           </header>
 
           <div className="py-8">
-            <Markdown>{job.description}</Markdown>
+            <Markdown>{moveCompanyIntroLast(job.description)}</Markdown>
           </div>
 
-          <div className="hidden border-t border-zinc-200 pt-8 lg:block dark:border-zinc-800">{applyButton("w-full sm:w-auto", "bottom")}</div>
+          <div className="hidden border-t border-zinc-200 py-8 lg:block dark:border-zinc-800">{applyButton("w-full sm:w-auto", "bottom")}</div>
+
+          <RelatedJobs job={job} />
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">

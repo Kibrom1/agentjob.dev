@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from typing import Literal
 
-WorkplaceType = Literal["remote", "hybrid", "onsite"]
+WorkplaceType = Literal["remote", "hybrid", "onsite", "unspecified"]
 JobType = Literal["full_time", "part_time", "contract", "internship"]
 
 

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { createJobAction, type AdminCreateState } from "@/app/admin/actions";
 import { Constants } from "@/lib/database.types";
 import { SALARY_CURRENCIES, type PostingField } from "@/lib/posting/schema";
-import { JOB_TYPE_LABELS, WORKPLACE_LABELS, type Category } from "@/lib/types";
+import { JOB_TYPE_LABELS, POSTABLE_WORKPLACES, WORKPLACE_LABELS, type Category } from "@/lib/types";
 
 const INITIAL: AdminCreateState = { status: "idle" };
 
@@ -96,7 +96,7 @@ export function AdminJobForm({ categories }: { categories: Category[] }) {
               Workplace
             </label>
             <select id="admin-workplace_type" name="workplace_type" defaultValue="remote" className={`${inputClass} mt-1`}>
-              {Constants.public.Enums.workplace_type.map((type) => (
+              {POSTABLE_WORKPLACES.map((type) => (
                 <option key={type} value={type}>
                   {WORKPLACE_LABELS[type]}
                 </option>

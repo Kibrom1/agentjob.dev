@@ -23,6 +23,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: absoluteUrl("/companies"),
+      changeFrequency: "daily",
+      priority: 0.7,
+    },
     ...LEGAL_PATHS.map((path) => ({
       url: absoluteUrl(path),
       changeFrequency: "monthly" as const,

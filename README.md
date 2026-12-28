@@ -123,8 +123,11 @@ When a variable is missing, only the feature that needs it is turned off, and th
 ```bash
 npx supabase login
 npx supabase link --project-ref <your-project-ref>
-npx supabase db push          # applies all migrations in supabase/migrations
+npx supabase db push --remote --dry-run   # lists what would be applied
+npx supabase db push --remote             # applies it
 ```
+
+Without `--remote`, Supabase CLI 3.x targets the local database. Check the project name on the `Target:` line before answering the prompt: a dry run that lists every migration on an existing database means the folder is linked to the wrong project.
 
 The migrations enable `pg_cron` and schedule `run_maintenance()` every 15 minutes wherever the extension is available, which includes Supabase. If `pg_cron` was unavailable when you ran the migrations, enable it under Database → Extensions and re-run the `do $migration$ … $migration$` block from `20260916000100_posting_ingestion_digest.sql` in the SQL editor. The daily Vercel cron job also runs the same maintenance as a backstop.
 

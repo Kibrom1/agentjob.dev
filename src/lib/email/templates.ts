@@ -50,6 +50,10 @@ export type DigestEmailInput = {
   weekLabel: string;
 };
 
+function statedWorkplace(workplace: WorkplaceType): string | null {
+  return workplace === "unspecified" ? null : WORKPLACE_LABELS[workplace];
+}
+
 export function digestEmail(input: DigestEmailInput): OutboundEmail {
   const count = input.jobs.length;
   const subject = `${count} new AI agent ${count === 1 ? "role" : "roles"} this week`;
@@ -58,7 +62,7 @@ export function digestEmail(input: DigestEmailInput): OutboundEmail {
     .map((job) => {
       const url = withUtm(new URL(`/jobs/${job.slug}`, input.siteUrl).toString(), input.campaign);
       const salary = formatSalaryRange(job.salary_min, job.salary_max, job.salary_currency);
-      const meta = [job.location, WORKPLACE_LABELS[job.workplace_type], JOB_TYPE_LABELS[job.job_type], salary]
+      const meta = [job.location, statedWorkplace(job.workplace_type), JOB_TYPE_LABELS[job.job_type], salary]
         .filter(Boolean)
         .map((part) => escapeHtml(String(part)))
         .join(" · ");
@@ -93,7 +97,7 @@ export function digestEmail(input: DigestEmailInput): OutboundEmail {
   const textItems = input.jobs
     .map((job) => {
       const salary = formatSalaryRange(job.salary_min, job.salary_max, job.salary_currency);
-      const meta = [job.location, WORKPLACE_LABELS[job.workplace_type], JOB_TYPE_LABELS[job.job_type], salary]
+      const meta = [job.location, statedWorkplace(job.workplace_type), JOB_TYPE_LABELS[job.job_type], salary]
         .filter(Boolean)
         .join(" · ");
       const url = withUtm(new URL(`/jobs/${job.slug}`, input.siteUrl).toString(), input.campaign);

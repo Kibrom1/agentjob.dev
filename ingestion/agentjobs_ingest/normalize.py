@@ -92,7 +92,7 @@ def infer_workplace(hint: str | None, location: str, description: str = "") -> W
             return "onsite"
     if _HYBRID_STATEMENT.search(description):
         return "hybrid"
-    return "remote" if _REMOTE_STATEMENT.search(description) else "onsite"
+    return "remote" if _REMOTE_STATEMENT.search(description) else "unspecified"
 
 
 _EMPLOYMENT_MAP: dict[str, JobType] = {

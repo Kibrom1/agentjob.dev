@@ -1,3 +1,4 @@
+import { groupJobs } from "@/lib/group-jobs";
 import { createHash } from "node:crypto";
 import { RESEND_BATCH_LIMIT, type OutboundEmail } from "@/lib/email/resend";
 import { digestEmail, type DigestJob } from "@/lib/email/templates";
@@ -27,6 +28,14 @@ export type DigestConfig = {
   timeBudgetMs: number;
   force?: boolean;
 };
+
+const MAX_LOCATIONS = 4;
+
+function joinLocations(jobs: ReadonlyArray<{ location: string }>): string {
+  const all = [...new Set(jobs.map((job) => job.location))];
+  const shown = all.slice(0, MAX_LOCATIONS).join(" · ");
+  return all.length > MAX_LOCATIONS ? `${shown} +${all.length - MAX_LOCATIONS} more` : shown;
+}
 
 export type DigestResult =
   | { status: "not_scheduled"; periodStart: string }
@@ -87,7 +96,11 @@ export async function runWeeklyDigest(deps: DigestDeps, config: DigestConfig): P
   }
 
   const windowStart = new Date(Date.parse(`${periodStart}T00:00:00Z`) - 7 * DAY_MS).toISOString();
-  const jobs = await deps.listJobs(windowStart, run.started_at, maxJobs);
+  // Read extra rows: a role posted once per city takes one entry, not several.
+  const rows = await deps.listJobs(windowStart, run.started_at, maxJobs * 3);
+  const jobs = groupJobs(rows)
+    .slice(0, maxJobs)
+    .map(({ job, others }) => (others.length ? { ...job, location: joinLocations([job, ...others]) } : job));
 
   if (jobs.length === 0) {
     await deps.finishRun(run.id, "skipped", 0);

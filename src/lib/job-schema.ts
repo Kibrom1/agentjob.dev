@@ -152,9 +152,9 @@ function clip(text: string, max: number): string {
  */
 export function buildJobMetaDescription(job: JobDetail): string {
   const location = formatLocationSummary(job.location).display;
-  const workplace = WORKPLACE_LABELS[job.workplace_type];
+  const workplace = job.workplace_type === "unspecified" ? "" : WORKPLACE_LABELS[job.workplace_type];
   const salary = formatSalaryRange(job.salary_min, job.salary_max, job.salary_currency);
-  const where = location && !location.toLowerCase().includes(workplace.toLowerCase()) ? `${location}, ${workplace}` : location || workplace;
+  const where = location && workplace && !location.toLowerCase().includes(workplace.toLowerCase()) ? `${location}, ${workplace}` : location || workplace;
   const stack = job.tags.slice(0, 4).join(", ");
 
   const facts = [where, salary, stack ? `Stack: ${stack}` : ""].filter(Boolean).join(" · ");
