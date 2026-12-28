@@ -3,12 +3,17 @@ const ALIASES: Record<string, string> = {
   k8s: "kubernetes",
   sf: '"san francisco"',
   nyc: '"new york"',
-  sr: "senior",
-  jr: "junior",
 };
 
 /** Whole searches that have a second spelling worth matching too. */
 const PHRASES: Record<string, string> = {
+  // Titles use both, so neither spelling may replace the other.
+  sr: "senior or sr",
+  senior: "senior or sr",
+  jr: "junior or jr",
+  junior: "junior or jr",
+  sf: 'sf or "san francisco"',
+  nyc: 'nyc or "new york"',
   "front end": "frontend or \"front end\"",
   "front-end": "frontend or \"front end\"",
   "back end": "backend or \"back end\"",

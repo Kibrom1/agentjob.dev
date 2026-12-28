@@ -4,7 +4,9 @@ import { expandSearchQuery } from "@/lib/search-terms";
 describe("expandSearchQuery", () => {
   it.each([
     ["k8s", "kubernetes"],
-    ["Sr engineer SF", 'senior engineer "san francisco"'],
+    ["agent engineer SF", 'agent engineer "san francisco"'],
+    ["Senior", "senior or sr"],
+    ["SF", 'sf or "san francisco"'],
     ["Front End", 'frontend or "front end"'],
     ["python", "python"],
     ['"sr sf"', '"sr sf"'],
