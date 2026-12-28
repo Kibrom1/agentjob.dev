@@ -178,3 +178,17 @@ describe("a listing that states no workplace", () => {
     expect(buildJobPostingJsonLd(unstated, { now: NOW })).not.toHaveProperty("jobLocationType");
   });
 });
+
+describe("places a board writes without a country", () => {
+  it.each([
+    ["Plano, Texas", "US"],
+    ["Washington DC", "US"],
+    ["São Paulo", "BR"],
+    ["Ottawa", "CA"],
+    ["Costa Rica", "CR"],
+    ["Dubai", "AE"],
+  ])("gives %s a country in the job posting data", (location, code) => {
+    const data = buildJobPostingJsonLd(job({ location, workplace_type: "onsite" }), { now: NOW });
+    expect(data.jobLocation).toMatchObject({ address: { addressCountry: code } });
+  });
+});
