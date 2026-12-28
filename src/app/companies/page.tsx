@@ -1,5 +1,6 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
+import { SubscribeCard } from "@/components/subscribe-card";
 import { groupByCompany } from "@/lib/companies";
 import { formatLocationSummary } from "@/lib/format";
 import { listLiveCompanyRoles } from "@/lib/jobs";
@@ -55,6 +56,9 @@ export default async function CompaniesPage() {
               </ul>
             </section>
           ))}
+          <div className="mt-12">
+            <SubscribeCard source="website" idPrefix="companies-digest" />
+          </div>
         </>
       )}
     </div>
