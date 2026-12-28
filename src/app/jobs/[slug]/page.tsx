@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Markdown } from "@/components/markdown";
 import { RelatedJobs } from "@/components/related-jobs";
 import { SourceAttribution } from "@/components/source-attribution";
+import { moveCompanyIntroLast } from "@/lib/description";
 import { SubscribeCard } from "@/components/subscribe-card";
 import { TagList } from "@/components/tag-list";
 import { buildApplyHref, formatDate, formatLocationSummary, formatSalaryRange, splitLocations } from "@/lib/format";
@@ -170,7 +171,7 @@ export default async function JobPage({ params }: JobPageProps) {
           </header>
 
           <div className="py-8">
-            <Markdown>{job.description}</Markdown>
+            <Markdown>{moveCompanyIntroLast(job.description)}</Markdown>
           </div>
 
           <div className="hidden border-t border-zinc-200 py-8 lg:block dark:border-zinc-800">{applyButton("w-full sm:w-auto", "bottom")}</div>
