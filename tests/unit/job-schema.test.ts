@@ -162,6 +162,12 @@ describe("meta descriptions", () => {
     expect(d).toContain("LangGraph");
     expect(d.length).toBeLessThanOrEqual(160);
   });
+  it.each(["C++ Labs", "Acme (YC S24", "[Stealth"])("handles a company named %s", (company) => {
+    const description = `About ${company} and everything we have ever done.\n\nYou will own agent orchestration across teams.`;
+    const d = buildJobMetaDescription(job({ company, description }));
+    expect(d).toContain("You will own agent orchestration");
+    expect(d).not.toContain("everything we have ever done");
+  });
   it("differs between roles at the same company", () => {
     const a = buildJobMetaDescription(job({ description: "About Acme. Acme builds things for everyone in the world.\n\nYou will own agent orchestration across teams." }));
     const b = buildJobMetaDescription(job({ title: "Eval Engineer", tags: ["Evals"], description: "About Acme. Acme builds things for everyone in the world.\n\nYou will design evaluation harnesses." }));
