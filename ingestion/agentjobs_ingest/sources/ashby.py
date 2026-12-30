@@ -44,6 +44,15 @@ def _salary(compensation: Any) -> Salary | None:
     return None
 
 
+def _locations(item: Mapping[str, Any]) -> str:
+    """Every place the role is offered, primary first, in the board's "A | B" form."""
+    secondary = item.get("secondaryLocations")
+    entries = secondary if isinstance(secondary, list) else []
+    places = [as_str(item.get("location"))]
+    places += [as_str(entry.get("location")) for entry in entries if isinstance(entry, Mapping)]
+    return " | ".join(dict.fromkeys(place for place in places if place))
+
+
 def parse_job(item: Mapping[str, Any]) -> RawPosting | None:
     if item.get("isListed") is False:
         return None
@@ -60,7 +69,7 @@ def parse_job(item: Mapping[str, Any]) -> RawPosting | None:
     return RawPosting(
         external_id=job_id,
         title=title,
-        location=as_str(item.get("location")),
+        location=_locations(item),
         description_html=as_str(item.get("descriptionHtml")),
         apply_url=url,
         published_at=parse_iso(item.get("publishedAt")),
