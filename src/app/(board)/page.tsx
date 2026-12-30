@@ -100,6 +100,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     buildJobSearchHref(filters, { tag: filters.tag === tag ? undefined : tag });
   const hrefForPage = (page: number): Route => buildJobSearchHref(filters, { page });
   const groups = groupJobs(result.jobs);
+  // A page past the last one (an old link, after listings expired) has no rows
+  // and no count, which says nothing about whether the filters match.
+  const pastEnd = result.jobs.length === 0 && filters.page > 1;
   const removals: Array<{ label: string; href: Route }> = [
     ...(filters.query ? [{ label: `search “${filters.query}”`, href: buildJobSearchHref(filters, { query: undefined }) }] : []),
     ...(activeCategory ? [{ label: activeCategory.name, href: buildJobSearchHref(filters, { category: undefined }) }] : []),
@@ -157,6 +160,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
           <ResultsSummary
             total={result.total}
+            pastEnd={pastEnd}
             filters={filters}
             categoryName={activeCategory?.name}
             clearHref={buildJobSearchHref({ page: 1 })}
@@ -190,6 +194,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 return [item];
               })}
             </ol>
+          ) : pastEnd ? (
+            <EmptyState
+              title="You've reached the end"
+              description="There are no more roles on this page."
+              action={{ label: "Back to the first page", href: buildJobSearchHref(filters, { page: 1 }) }}
+            />
           ) : filtered ? (
             <EmptyState
               title="No roles match those filters"
@@ -212,12 +222,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 )
               }
               action={{ label: "Clear all filters", href: buildJobSearchHref({ page: 1 }) }}
-            />
-          ) : filters.page > 1 ? (
-            <EmptyState
-              title="You've reached the end"
-              description="There are no more roles on this page."
-              action={{ label: "Back to the first page", href: buildJobSearchHref({ page: 1 }) }}
             />
           ) : (
             <EmptyState
@@ -246,13 +250,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
 type ResultsSummaryProps = {
   total: number;
+  pastEnd: boolean;
   filters: JobSearchFilters;
   categoryName?: string;
   clearHref: Route;
   clearTagHref: Route;
 };
 
-function ResultsSummary({ total, filters, categoryName, clearHref, clearTagHref }: ResultsSummaryProps) {
+function ResultsSummary({ total, pastEnd, filters, categoryName, clearHref, clearTagHref }: ResultsSummaryProps) {
   const noun = total === 1 ? "role" : "roles";
   const context: string[] = [];
   if (filters.query) context.push(`matching “${filters.query}”`);
@@ -264,8 +269,14 @@ function ResultsSummary({ total, filters, categoryName, clearHref, clearTagHref 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
       <p className="text-zinc-600 dark:text-zinc-400" aria-live="polite">
-        <span className="font-semibold text-zinc-900 dark:text-zinc-100">{total.toLocaleString("en-US")}</span> {noun}{" "}
-        {context.join(" ")}
+        {pastEnd ? (
+          `Nothing on page ${filters.page}`
+        ) : (
+          <>
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100">{total.toLocaleString("en-US")}</span> {noun}{" "}
+            {context.join(" ")}
+          </>
+        )}
       </p>
       <div className="flex items-center gap-2">
         {filters.tag && (

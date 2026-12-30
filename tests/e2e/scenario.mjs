@@ -221,6 +221,15 @@ async function main() {
     assert.match(await page.locator("article").first().innerText(), /Senior MCP Integrations Engineer/);
   });
 
+  await step("a page past the last result does not claim nothing matches", async () => {
+    await page.goto(`${APP}/?q=mcp+integrations&page=5`);
+    await page.getByRole("heading", { name: "You've reached the end" }).waitFor();
+    assert.ok(await page.getByText("Nothing on page 5").isVisible());
+    await page.getByRole("link", { name: "Back to the first page" }).click();
+    await page.waitForURL(/\?q=mcp\+integrations$/);
+    await page.locator("article").first().waitFor();
+  });
+
   let subscriber;
   await step("visitor subscribes to the digest", async () => {
     await db.query("delete from rate_limits where key like 'subscribe:%'");

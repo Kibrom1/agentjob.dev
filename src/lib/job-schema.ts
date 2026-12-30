@@ -178,6 +178,8 @@ export function buildJobMetaDescription(job: JobDetail): string {
   const plain = previewText(job.description);
   // Skip the generic "About {company}" boilerplate when a later sentence exists.
   const sentences = plain.split(/(?<=[.!?])\s+/).filter((s) => s.length > 30);
-  const lead = sentences.find((s) => !new RegExp(`^about\\s+${job.company}`, "i").test(s)) ?? sentences[0] ?? "";
+  // Plain string matching: a name such as "C++ Labs" is not a valid pattern.
+  const boilerplate = `about ${job.company.trim().replace(/\s+/g, " ")}`.toLowerCase();
+  const lead = sentences.find((s) => !s.toLowerCase().startsWith(boilerplate)) ?? sentences[0] ?? "";
   return lead ? clip(`${head} ${lead}`, META_MAX) : head;
 }
