@@ -64,3 +64,27 @@ def test_reads_what_the_posting_says_about_the_role(text, expected):
 def test_on_site_is_claimed_only_when_the_board_says_so():
     assert infer_workplace("OnSite", "Berlin, Germany") == "onsite"
     assert infer_workplace("Berlin, Germany", "Berlin, Germany") == "unspecified"
+
+
+@pytest.mark.parametrize(
+    "location",
+    ["Bellevue, Washington", "Sunnyvale, California", "Palo Alto", "Los Angeles", "NYC", "SF"],
+)
+def test_reads_dollars_for_more_us_spellings(location: str) -> None:
+    text = "The base salary range for this role is $180,000 - $240,000."
+    assert salary_from_text(text, location) == Salary(180_000, 240_000, "USD")
+
+
+def test_reads_a_currency_code_after_each_figure() -> None:
+    text = "Pay range: $180,000 USD - $220,000 USD"
+    assert salary_from_text(text, "Remote") == Salary(180_000, 220_000, "USD")
+
+
+def test_skips_a_range_naming_two_currencies() -> None:
+    assert salary_from_text("Pay range: $180,000 USD - $220,000 CAD", "Remote") is None
+
+
+def test_bare_dollar_follows_the_first_place_when_it_has_its_own_dollar() -> None:
+    text = "Salary range: $150,000 - $200,000"
+    assert salary_from_text(text, "Toronto | New York") is None
+    assert salary_from_text(text, "New York | Toronto") == Salary(150_000, 200_000, "USD")

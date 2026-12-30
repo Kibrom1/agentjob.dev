@@ -6,6 +6,8 @@ import pytest
 from agentjobs_ingest.models import RawPosting, Salary
 from agentjobs_ingest.normalize import (
     DESCRIPTION_MAX,
+    LOCATION_MAX,
+    clip_locations,
     html_to_markdown,
     infer_job_type,
     infer_workplace,
@@ -146,3 +148,31 @@ def test_future_publish_dates_are_dropped(source):
     future = datetime.now(timezone.utc) + timedelta(days=3)
     job = normalize(posting(published_at=future), source)
     assert job is not None and job.published_at is None
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Software Engineer, Contract Intelligence Agents", "full_time"),
+        ("AI Engineer, Smart Contract Agents", "full_time"),
+        ("AI Engineer, Smart Contract", "full_time"),
+        ("Agent Engineer - Contract Review", "full_time"),
+        ("Contract Intelligence Engineer", "full_time"),
+        ("AI Engineer (Contract)", "contract"),
+        ("AI Engineer - Contract", "contract"),
+        ("AI Engineer - Contract - Remote", "contract"),
+        ("AI Engineer, 6-Month Contract", "contract"),
+        ("Contract AI Engineer", "contract"),
+        ("Agent Developer (Contract to Hire)", "contract"),
+        ("Freelance Agent Developer", "contract"),
+    ],
+)
+def test_contract_in_a_title(title: str, expected: str) -> None:
+    assert infer_job_type(None, title) == expected
+
+
+def test_clip_locations_keeps_whole_places() -> None:
+    places = " | ".join(f"Somewhere Fairly Long {n}" for n in range(8))
+    clipped = clip_locations(places)
+    assert len(clipped) <= LOCATION_MAX
+    assert places.startswith(clipped + " | ")

@@ -60,6 +60,14 @@ def clip(text: str, limit: int) -> str:
     return text[: limit - 1].rstrip() + "…"
 
 
+def clip_locations(location: str) -> str:
+    """Drops whole places from the end of an "A | B" list rather than cutting a name."""
+    places = location.split(" | ")
+    while len(places) > 1 and len(" | ".join(places)) > LOCATION_MAX:
+        places.pop()
+    return clip(" | ".join(places), LOCATION_MAX)
+
+
 def classifier_input(title: str, department: str | None, description: str) -> tuple[str, str]:
     """The (title, body) the relevance filter reads for a posting.
 
@@ -113,6 +121,20 @@ _EMPLOYMENT_MAP: dict[str, JobType] = {
 }
 
 
+# "Contract" is also what a product handles ("Contract Intelligence", "Smart
+# Contract Agents"), so in a title it counts only where it describes the job.
+_CONTRACT_TITLE = re.compile(
+    r"\b(contractor|freelance)\b"
+    # Ending the title or a part of it: "(Contract)", "Engineer - Contract".
+    r"|(?<!smart )\bcontract\b(?=\s*(?:$|[)\]|,;/]|[-–—]\s|\s[-–—]))"
+    r"|\bcontract[-\s](?:to[-\s]hire|role|position)\b"
+    r"|\bmonths?[-\s]contract\b"
+    # Leading a role name: "Contract AI Engineer".
+    r"|^contract\s+(?:(?:senior|staff|lead|principal|software|ai|ml|agent|backend|frontend|full[-\s]?stack|data)\s+)*"
+    r"(?:engineer|developer|architect|scientist)\b"
+)
+
+
 def infer_job_type(hint: str | None, title: str) -> JobType:
     if hint:
         key = hint.strip().lower()
@@ -124,7 +146,7 @@ def infer_job_type(hint: str | None, title: str) -> JobType:
     lowered = title.lower()
     if re.search(r"\bintern(ship)?\b", lowered):
         return "internship"
-    if re.search(r"\b(contract|contractor|freelance)\b", lowered):
+    if _CONTRACT_TITLE.search(lowered):
         return "contract"
     if re.search(r"\bpart[-\s]time\b", lowered):
         return "part_time"
@@ -163,7 +185,7 @@ def normalize(posting: RawPosting, source: SourceConfig) -> NormalizedJob | None
     posting_text = html_to_markdown(posting.description_html)
 
     workplace = infer_workplace(posting.workplace_hint, posting.location, posting_text)
-    location = clip(canonical_location(posting.location), LOCATION_MAX) or ("Remote" if workplace == "remote" else "Location not specified")
+    location = clip_locations(canonical_location(posting.location)) or ("Remote" if workplace == "remote" else "Location not specified")
     salary_min, salary_max, currency = normalize_salary(
         posting.salary or salary_from_text(posting_text, posting.location)
     )

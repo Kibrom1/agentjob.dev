@@ -110,3 +110,17 @@ def test_get_json_404_and_non_retryable(client):
         get_json(client, "https://api.example/forbidden", sleep=lambda _: None)
     with pytest.raises(FetchError, match="invalid JSON"):
         get_json(client, "https://api.example/html", sleep=lambda _: None)
+
+
+def test_ashby_keeps_every_location() -> None:
+    posting = ashby.parse_job(
+        {
+            "id": "1",
+            "title": "Agent Engineer",
+            "jobUrl": "https://jobs.ashbyhq.com/acme/1",
+            "location": "San Francisco",
+            "secondaryLocations": [{"location": "London"}, {"location": "San Francisco"}, {}, "bad"],
+        }
+    )
+    assert posting is not None
+    assert posting.location == "San Francisco | London"

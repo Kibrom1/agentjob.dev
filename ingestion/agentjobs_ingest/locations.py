@@ -13,7 +13,7 @@ _SEPARATOR = re.compile(r"\s*(?:\||;)\s*")
 # The workplace is stored on its own, so it does not belong in the place.
 _HYBRID_PREFIX = re.compile(r"^hybrid\s*[-–—:]\s*", re.IGNORECASE)
 
-_US_STATES = {
+US_STATES = {
     "arizona": "AZ", "california": "CA", "colorado": "CO", "florida": "FL", "hawaii": "HI",
     "illinois": "IL", "massachusetts": "MA", "maryland": "MD", "michigan": "MI", "minnesota": "MN",
     "missouri": "MO", "new york": "NY", "north carolina": "NC", "ohio": "OH", "oregon": "OR",
@@ -44,7 +44,7 @@ _LISTABLE = {"london", "berlin", "san francisco", "new york", "new york city", "
 
 def _canonical(part: str) -> str:
     city, comma, region = part.partition(",")
-    state = _US_STATES.get(region.strip().lower()) if comma else None
+    state = US_STATES.get(region.strip().lower()) if comma else None
     if state:
         part = f"{city.strip()}, {state}"
     return _ALIASES.get(part.lower(), part)
