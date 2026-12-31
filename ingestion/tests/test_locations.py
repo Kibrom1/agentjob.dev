@@ -15,6 +15,13 @@ from agentjobs_ingest.locations import canonical_location
         ("Washington, D.C.", "Washington, DC"),
         ("Remote - Germany", "Remote - Germany"),
         ("Kuwait City, Kuwait", "Kuwait City, Kuwait"),
+        ("SF, NYC", "San Francisco, CA | New York, NY"),
+        ("NYC | New York", "New York, NY"),
+        ("New York, New York, United States", "New York, NY"),
+        ("San Francisco, CA, US", "San Francisco, CA"),
+        ("Washington, DC, USA", "Washington, DC"),
+        ("Remote, US", "Remote, US"),
+        ("Austin, US", "Austin, US"),
         ("", ""),
     ],
 )

@@ -25,6 +25,8 @@ _ALIASES = {
     "new york": "New York, NY",
     "new york city": "New York, NY",
     "new york city, ny": "New York, NY",
+    "nyc": "New York, NY",
+    "sf": "San Francisco, CA",
     "washington dc": "Washington, DC",
     "washington, d.c.": "Washington, DC",
     "london": "London, UK",
@@ -39,10 +41,20 @@ _ALIASES = {
 }
 
 # Cities that may follow one another in a single comma-separated entry.
-_LISTABLE = {"london", "berlin", "san francisco", "new york", "new york city", "austin", "seattle"}
+_LISTABLE = {"london", "berlin", "san francisco", "new york", "new york city", "austin", "seattle", "sf", "nyc"}
+
+
+_STATE_CODES = set(US_STATES.values()) | {"DC"}
+# "New York, NY, United States" says no more than "New York, NY".
+_US_SUFFIX = re.compile(r",\s*(?:united states(?: of america)?|usa?)$", re.IGNORECASE)
 
 
 def _canonical(part: str) -> str:
+    shorter = _US_SUFFIX.sub("", part)
+    last = shorter.rpartition(",")[2].strip()
+    # Only after a state: in "Remote, US" or "Austin, US" the country is news.
+    if shorter != part and "," in shorter and (last.lower() in US_STATES or last in _STATE_CODES):
+        part = shorter
     city, comma, region = part.partition(",")
     state = US_STATES.get(region.strip().lower()) if comma else None
     if state:
