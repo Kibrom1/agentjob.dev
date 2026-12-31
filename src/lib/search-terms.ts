@@ -51,8 +51,15 @@ function withSpellings(query: string): string {
   return expanded.length <= SEARCH_QUERY_MAX_LENGTH ? expanded : query;
 }
 
+/**
+ * A dash standing on its own, as in a pasted title ("Engineer - Agents"). The
+ * database reads it as "exclude the next word"; only "-word" means that here.
+ */
+const LOOSE_DASH = /(?<=^|\s)-+(?=\s|$)/g;
+
 /** The query to send to the database; what the person typed stays on screen. */
-export function expandSearchQuery(query: string): string {
+export function expandSearchQuery(typed: string): string {
+  const query = typed.replace(LOOSE_DASH, " ").replace(/\s+/g, " ").trim();
   const phrase = PHRASES[query.trim().toLowerCase()];
   if (phrase) return phrase;
   // Quoted searches are taken literally.

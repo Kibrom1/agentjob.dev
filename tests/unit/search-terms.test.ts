@@ -22,6 +22,10 @@ describe("expandSearchQuery", () => {
     ["backendless", "backendless"],
     ['"sr sf"', '"sr sf"'],
     ["-k8s", "-k8s"],
+    ["Software Engineer - Agents", "Software Engineer Agents"],
+    ["engineer -- agents -", "engineer agents"],
+    ["- backend", 'backend or "back end"'],
+    ["Full-Stack Engineer - SF", 'fullstack Engineer "san francisco" or "full stack" Engineer "san francisco"'],
   ])("sends %j as %j", (typed, sent) => {
     expect(expandSearchQuery(typed)).toBe(sent);
   });

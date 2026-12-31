@@ -100,6 +100,19 @@ const CITIES: Record<string, Country> = {
   ottawa: CA,
   "washington dc": US,
   "são paulo": COUNTRIES.brazil!,
+  nyc: US,
+  sf: US,
+  "sf bay area": US,
+  "san francisco bay area": US,
+  sunnyvale: US,
+  bellevue: US,
+  "menlo park": US,
+  denver: US,
+  atlanta: US,
+  seoul: COUNTRIES.korea!,
+  stockholm: COUNTRIES.sweden!,
+  madrid: COUNTRIES.spain!,
+  warsaw: COUNTRIES.poland!,
   melbourne: COUNTRIES.australia!,
   mumbai: COUNTRIES.india!,
   dubai: COUNTRIES["united arab emirates"]!,
@@ -116,7 +129,8 @@ const clean = (value: string) => value.replace(/\s+/g, " ").trim();
 function tokens(text: string): string[] {
   return text
     .split(/[,()/–—-]|\s+-\s+/)
-    .map(clean)
+    // "US Remote" and "Remote US" name the country beside the arrangement.
+    .map((part) => clean(part.replace(/\bremote\b/gi, " ")))
     .filter(Boolean);
 }
 
@@ -162,5 +176,9 @@ export function resolvePlace(text: string): PlaceParts | null {
 
 /** True for labels that describe a work arrangement rather than a place. */
 export function isRemoteLabel(text: string): boolean {
-  return /^(fully\s+)?remote\b/i.test(clean(text)) || /^anywhere\b/i.test(clean(text));
+  const label = clean(text);
+  if (/^(fully\s+)?remote\b/i.test(label) || /^anywhere\b/i.test(label)) return true;
+  // "US Remote"; a city followed by "(Remote)" is still a place.
+  const country = /^(.+?)\s+remote$/i.exec(label)?.[1];
+  return country !== undefined && Object.hasOwn(COUNTRIES, country.toLowerCase());
 }
