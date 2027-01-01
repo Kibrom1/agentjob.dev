@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { POSTABLE_WORKPLACES } from "@/lib/types";
 import { Constants } from "@/lib/database.types";
 import { SLUG_PATTERN, TAG_PATTERN, emailSchema } from "@/lib/validation";

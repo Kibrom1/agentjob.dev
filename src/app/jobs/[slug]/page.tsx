@@ -92,7 +92,7 @@ export default async function JobPage({ params }: JobPageProps) {
         <span aria-hidden="true">↗</span>
       </ApplyLink>
     ) : (
-      <p className={`text-sm text-zinc-500 ${className}`}>Applications for this role are handled directly by {job.company}.</p>
+      <p className={`text-sm text-zinc-500 dark:text-zinc-400 ${className}`}>Applications for this role are handled directly by {job.company}.</p>
     );
 
   return (
@@ -188,6 +188,8 @@ export default async function JobPage({ params }: JobPageProps) {
           </header>
 
           <div className="py-8">
+            {/* Posting headings render from h3 down; this keeps the outline in order. */}
+            <h2 className="sr-only">Job description</h2>
             <Markdown>{moveCompanyIntroLast(tidyMarkdown(job.description))}</Markdown>
           </div>
 

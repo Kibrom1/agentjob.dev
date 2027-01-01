@@ -100,9 +100,9 @@ export default async function AdminPage({ searchParams }: Props) {
       <section aria-label="Overview" className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {cards.map((card) => (
           <div key={card.label} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-            <p className="text-xs text-zinc-500">{card.label}</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">{card.label}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums">{card.value.toLocaleString("en-US")}</p>
-            <p className="mt-0.5 truncate text-xs text-zinc-500" title={card.detail}>
+            <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400" title={card.detail}>
               {card.detail}
             </p>
           </div>
@@ -112,7 +112,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section aria-labelledby="jobs-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 id="jobs-heading" className="text-lg font-semibold">
-            Jobs <span className="font-normal text-zinc-500">({total.toLocaleString("en-US")})</span>
+            Jobs <span className="font-normal text-zinc-500 dark:text-zinc-400">({total.toLocaleString("en-US")})</span>
           </h1>
           <form action="/admin" method="get" className="flex gap-2">
             {query.status !== "all" && <input type="hidden" name="status" value={query.status} />}
@@ -153,7 +153,7 @@ export default async function AdminPage({ searchParams }: Props) {
 
         <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
           <table className="w-full min-w-[56rem] text-left text-sm">
-            <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-zinc-900/60">
+            <thead className="bg-zinc-50 text-xs text-zinc-500 dark:text-zinc-400 dark:bg-zinc-900/60">
               <tr>
                 <th scope="col" className="px-3 py-2 font-medium">Job</th>
                 <th scope="col" className="px-3 py-2 font-medium">Status</th>
@@ -166,7 +166,7 @@ export default async function AdminPage({ searchParams }: Props) {
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {jobs.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-10 text-center text-zinc-500">
+                  <td colSpan={6} className="px-3 py-10 text-center text-zinc-500 dark:text-zinc-400">
                     No jobs match this filter.
                   </td>
                 </tr>
@@ -181,7 +181,7 @@ export default async function AdminPage({ searchParams }: Props) {
                     ) : (
                       <span className="font-medium">{job.title}</span>
                     )}
-                    <div className="text-xs text-zinc-500">
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">
                       {job.company}
                       {job.employer && ` · ${job.employer.email}`}
                     </div>
@@ -194,7 +194,7 @@ export default async function AdminPage({ searchParams }: Props) {
                   </td>
                   <td className="px-3 py-2.5 text-xs text-zinc-600 dark:text-zinc-400">
                     {job.source}
-                    {job.source_name && <div className="font-mono text-zinc-400">{job.source_name}</div>}
+                    {job.source_name && <div className="font-mono text-zinc-500 dark:text-zinc-400">{job.source_name}</div>}
                   </td>
                   <td className="px-3 py-2.5 text-xs whitespace-nowrap">{job.published_at ? formatDate(job.published_at) : "—"}</td>
                   <td className="px-3 py-2.5 text-xs whitespace-nowrap">{job.expires_at ? formatDate(job.expires_at) : "—"}</td>
@@ -216,7 +216,7 @@ export default async function AdminPage({ searchParams }: Props) {
             ) : (
               <span />
             )}
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
               Page {query.page} of {pageCount}
             </span>
             {query.page < pageCount ? (

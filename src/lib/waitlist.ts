@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { emailSchema } from "@/lib/validation";
 
 export const WAITLIST_LIMITS = { company: 120, roleNote: 1000 } as const;

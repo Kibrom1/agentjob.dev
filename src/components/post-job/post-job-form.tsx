@@ -83,7 +83,7 @@ function Field({ id, label, error, hint, optional, children }: FieldProps) {
     <div>
       <label htmlFor={id} className="flex items-baseline justify-between text-sm font-medium">
         {label}
-        {optional && <span className="text-xs font-normal text-zinc-400">Optional</span>}
+        {optional && <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">Optional</span>}
       </label>
       <div className="mt-1.5">{children}</div>
       {error ? (
@@ -222,7 +222,7 @@ export function PostJobForm({ categories, restoreDraft }: PostJobFormProps) {
                 }`}
               />
               <span
-                className={`mt-2 hidden text-xs sm:block ${
+                className={`sr-only text-xs sm:not-sr-only sm:mt-2 sm:block ${
                   index === step ? "font-semibold text-zinc-900 dark:text-zinc-100" : "text-zinc-500 group-enabled:hover:text-zinc-900 dark:group-enabled:hover:text-zinc-100"
                 }`}
               >
@@ -232,7 +232,7 @@ export function PostJobForm({ categories, restoreDraft }: PostJobFormProps) {
           </li>
         ))}
       </ol>
-      <p className="text-sm text-zinc-500 sm:hidden">
+      <p className="text-sm text-zinc-500 dark:text-zinc-400 sm:hidden">
         Step {step + 1} of {POSTING_STEPS.length}: {POSTING_STEPS[step]?.title}
       </p>
 
@@ -320,7 +320,7 @@ export function PostJobForm({ categories, restoreDraft }: PostJobFormProps) {
         <legend className="mb-5 text-lg font-semibold tracking-tight">Job description</legend>
         <div className="flex items-center justify-between">
           <label htmlFor={id("description")} className="text-sm font-medium">
-            Description <span className="font-normal text-zinc-400">(Markdown supported)</span>
+            Description <span className="font-normal text-zinc-500 dark:text-zinc-400">(Markdown supported)</span>
           </label>
           <div className="flex rounded-lg border border-zinc-200 p-0.5 text-xs dark:border-zinc-800" role="group" aria-label="Editor mode">
             <button type="button" onClick={() => setPreview(false)} aria-pressed={!preview} className={`rounded-md px-2 py-1 ${!preview ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-400"}`}>
@@ -349,11 +349,11 @@ export function PostJobForm({ categories, restoreDraft }: PostJobFormProps) {
             {values.description.trim() ? (
               <Markdown>{values.description}</Markdown>
             ) : (
-              <p className="text-sm text-zinc-400">Nothing to preview yet.</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Nothing to preview yet.</p>
             )}
           </div>
         )}
-        <div className="flex justify-between text-xs text-zinc-500">
+        <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
           {errors.description ? (
             <p id={`${id("description")}-error`} className="text-sm text-red-600 dark:text-red-400">
               {errors.description}
@@ -398,9 +398,9 @@ export function PostJobForm({ categories, restoreDraft }: PostJobFormProps) {
         <legend className="mb-5 text-lg font-semibold tracking-tight">Review and publish</legend>
 
         <div className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
-          <p className="text-sm text-zinc-500">{values.company_name || "Company"}</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">{values.company_name || "Company"}</p>
           <p className="mt-0.5 text-lg font-semibold tracking-tight">{values.title || "Job title"}</p>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             {[values.location, WORKPLACE_LABELS[values.workplace_type as keyof typeof WORKPLACE_LABELS], JOB_TYPE_LABELS[values.job_type as keyof typeof JOB_TYPE_LABELS], salaryPreview]
               .filter(Boolean)
               .join(" · ")}

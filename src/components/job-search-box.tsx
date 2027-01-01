@@ -155,7 +155,7 @@ export function JobSearchBox({ preserved }: JobSearchBoxProps) {
       <button
         type="button"
         onClick={clear}
-        className="absolute top-1/2 right-14 -translate-y-1/2 rounded-md sm:right-3 px-1.5 py-0.5 text-xs text-zinc-500 peer-placeholder-shown:hidden hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        className="absolute top-1/2 right-14 -translate-y-1/2 rounded-md sm:right-3 px-1.5 py-0.5 text-xs text-zinc-500 dark:text-zinc-400 peer-placeholder-shown:hidden hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
       >
         Clear
       </button>
