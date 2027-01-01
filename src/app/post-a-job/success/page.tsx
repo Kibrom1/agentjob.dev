@@ -85,7 +85,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
       ) : job.status === "pending_payment" ? (
         <>
           <RefreshWhilePending />
-          <p className="font-mono text-sm text-zinc-500">Processing</p>
+          <p className="font-mono text-sm text-zinc-500 dark:text-zinc-400">Processing</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Confirming your payment…</h1>
           <p className="mt-3 text-zinc-600 dark:text-zinc-400">
             This usually takes a few seconds. Some payment methods take longer; your listing goes live automatically once
@@ -99,7 +99,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
         </>
       ) : (
         <>
-          <p className="font-mono text-sm text-zinc-500">Checkout {job.status === "payment_expired" ? "expired" : "closed"}</p>
+          <p className="font-mono text-sm text-zinc-500 dark:text-zinc-400">Checkout {job.status === "payment_expired" ? "expired" : "closed"}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">This checkout is no longer active</h1>
           <p className="mt-3 text-zinc-600 dark:text-zinc-400">
             No listing was published from this session. If you were charged, reply to your Stripe receipt and we&apos;ll

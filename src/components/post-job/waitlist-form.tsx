@@ -88,7 +88,7 @@ export function WaitlistForm({ mailtoHref }: { mailtoHref: string | null }) {
 
       <div>
         <label htmlFor="waitlist-note" className="text-sm font-medium">
-          What role are you hiring for? <span className="font-normal text-zinc-500">(optional)</span>
+          What role are you hiring for? <span className="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span>
         </label>
         <textarea
           id="waitlist-note"
@@ -131,7 +131,7 @@ export function WaitlistForm({ mailtoHref }: { mailtoHref: string | null }) {
           </a>
         )}
       </div>
-      <p className="text-xs text-zinc-500">We only use these details to tell you when posting opens.</p>
+      <p className="text-xs text-zinc-500 dark:text-zinc-400">We only use these details to tell you when posting opens.</p>
     </form>
   );
 }

@@ -294,7 +294,7 @@ function ResultsSummary({ total, pastEnd, filters, categoryName, clearHref, clea
           <Link
             href={clearHref}
             scroll={false}
-            className="text-zinc-500 underline-offset-2 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
+            className="text-zinc-500 dark:text-zinc-400 underline-offset-2 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100"
           >
             Clear filters
           </Link>

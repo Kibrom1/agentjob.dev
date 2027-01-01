@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { Constants } from "@/lib/database.types";
 
 /** Mirrors public.is_valid_slug() in the database. */
