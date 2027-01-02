@@ -88,3 +88,24 @@ def test_bare_dollar_follows_the_first_place_when_it_has_its_own_dollar() -> Non
     text = "Salary range: $150,000 - $200,000"
     assert salary_from_text(text, "Toronto | New York") is None
     assert salary_from_text(text, "New York | Toronto") == Salary(150_000, 200_000, "USD")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The base salary range is between $150,000 and $200,000.",
+        "The salary for this role is Between $150K and $200K.",
+        "Base pay is between USD $150,000 and USD $200,000.",
+        "The base salary range is between $150,000 - $200,000.",
+    ],
+)
+def test_reads_a_range_written_as_between_and(text: str) -> None:
+    assert salary_from_text(text, "San Francisco, CA") == Salary(150_000, 200_000, "USD")
+
+
+def test_and_joins_two_figures_only_after_between() -> None:
+    # Two separate amounts, such as a salary and a bonus pool, are not a range.
+    assert salary_from_text("Salary of $150,000 and $200,000 in equity", "San Francisco, CA") is None
+    # They also must not swallow the real range that follows.
+    text = "Salary: $50,000 and $180,000 - $220,000"
+    assert salary_from_text(text, "San Francisco, CA") == Salary(180_000, 220_000, "USD")

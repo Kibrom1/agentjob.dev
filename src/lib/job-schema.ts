@@ -24,7 +24,7 @@ function place(parts: NonNullable<ReturnType<typeof resolvePlace>>): Record<stri
     "@type": "Place",
     address: {
       "@type": "PostalAddress",
-      addressLocality: parts.locality,
+      ...(parts.locality ? { addressLocality: parts.locality } : {}),
       ...(parts.region ? { addressRegion: parts.region } : {}),
       addressCountry: parts.country.code,
     },

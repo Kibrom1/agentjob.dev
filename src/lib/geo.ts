@@ -160,25 +160,35 @@ export function resolveCountry(text: string): Country | null {
   return null;
 }
 
-export type PlaceParts = { locality: string; region?: string; country: Country };
+export type PlaceParts = { locality?: string; region?: string; country: Country };
 
-/** "San Francisco, CA" -> { locality, region: "CA", country: US }; null when no country resolves. */
+/** Places that are both a country and a city, so the name is a locality too. */
+const CITY_STATES = new Set(["singapore", "hong kong"]);
+
+const isCountryName = (text: string) => Object.hasOwn(COUNTRIES, text.toLowerCase());
+
+/**
+ * "San Francisco, CA" -> { locality, region: "CA", country: US }; null when no
+ * country resolves. A country on its own has no locality.
+ */
 export function resolvePlace(text: string): PlaceParts | null {
   const country = resolveCountry(text);
   if (!country) return null;
   const parts = text.split(",").map(clean).filter(Boolean);
-  const locality = parts[0] ?? text;
+  const first = parts[0] ?? text;
+  const locality = isCountryName(first) && !CITY_STATES.has(first.toLowerCase()) ? undefined : first;
   const last = parts[parts.length - 1] ?? "";
-  // A trailing code that repeats the country ("Berlin, DE") is not a region.
-  const region = parts.length > 1 && /^[A-Z]{2}$/.test(last) && last !== country.code ? last : undefined;
-  return { locality, ...(region ? { region } : {}), country };
+  // A trailing code that names the country ("Berlin, DE", "London, UK") is not a region.
+  const region = parts.length > 1 && /^[A-Z]{2}$/.test(last) && last !== country.code && !isCountryName(last) ? last : undefined;
+  return { ...(locality ? { locality } : {}), ...(region ? { region } : {}), country };
 }
 
 /** True for labels that describe a work arrangement rather than a place. */
 export function isRemoteLabel(text: string): boolean {
   const label = clean(text);
   if (/^(fully\s+)?remote\b/i.test(label) || /^anywhere\b/i.test(label)) return true;
-  // "US Remote"; a city followed by "(Remote)" is still a place.
-  const country = /^(.+?)\s+remote$/i.exec(label)?.[1];
-  return country !== undefined && Object.hasOwn(COUNTRIES, country.toLowerCase());
+  // "US Remote", "US-Remote", "United States - Remote"; a city followed by
+  // "(Remote)" is still a place.
+  const country = /^(.+?)(?:\s+|\s*[-–—]\s*)remote$/i.exec(label)?.[1];
+  return country !== undefined && isCountryName(country);
 }
