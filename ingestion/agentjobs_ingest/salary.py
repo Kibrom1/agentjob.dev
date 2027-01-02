@@ -17,8 +17,10 @@ _CODES = "USD|CAD|GBP|EUR|CHF|SGD|AUD|INR|JPY"
 _AMOUNT = r"\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{2,3}(?:\.\d)?\s?[Kk]"
 
 _RANGE = re.compile(
+    # "and" joins the two figures only in "between ... and ...".
+    rf"(?P<between>\b[Bb]etween\s+)?"
     rf"(?:(?P<code_before>{_CODES})\s?)?(?P<symbol>[$£€])\s?(?P<low>{_AMOUNT})(?:\s?(?P<code_low>{_CODES})\b)?"
-    rf"\s*(?:-|–|—|\bto\b)\s*"
+    rf"\s*(?:-|–|—|\bto\b|(?(between)\band\b|(?!)))\s*"
     rf"(?:(?:{_CODES})\s?)?[$£€]?\s?(?P<high>{_AMOUNT})(?![\d,])"
     rf"(?:\s?(?P<code_after>{_CODES})\b)?"
 )
